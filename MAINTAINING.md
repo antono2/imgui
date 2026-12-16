@@ -16,7 +16,7 @@ line; `standard` uses cimgui's `master` line. Keep each branch's
 sources together.
 
 To regenerate against the submodule revisions already checked out, run
-`./generate.vsh`. It also builds `libvimgui`. The normal path uses the
+`./generate.vsh`. It also builds `libvimgui_std`. The normal path uses the
 committed generated C API and does not need Perl or LuaJIT. Use
 `--regenerate-c` only when intentionally rerunning upstream's Lua generators;
 that mode needs LuaJIT. `C2V_BIN` can point to a previously built C2V executable

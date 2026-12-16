@@ -72,7 +72,7 @@ pub fn ios_simulator_smoke(args []string) ! {
 		command('xcrun', ['simctl', 'shutdown', device]) or {}
 	}
 	command('xcrun', ['simctl', 'bootstatus', device, '-b'])!
-	command('codesign', ['--force', '--sign', '-', os.join_path(app, 'Frameworks', 'libvimgui.dylib')])!
+	command('codesign', ['--force', '--sign', '-', os.join_path(app, 'Frameworks', 'libvimgui_std.dylib')])!
 	command('codesign', ['--force', '--sign', '-', app])!
 	command('xcrun', ['simctl', 'install', device, app])!
 	container := output('xcrun', ['simctl', 'get_app_container', device, ios_bundle_id, 'data'])!

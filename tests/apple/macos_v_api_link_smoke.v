@@ -1,9 +1,9 @@
 module main
 
-import antono2.imgui
-import antono2.imgui.impl_metal
-import antono2.imgui.impl_mobile
-import antono2.imgui.impl_osx
+import antono2.imgui_std as imgui
+import antono2.imgui_std.impl_metal
+import antono2.imgui_std.impl_mobile
+import antono2.imgui_std.impl_osx
 
 // Cross-linked by CI against the macOS SDK; no view or GPU is required.
 fn main() {

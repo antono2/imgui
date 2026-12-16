@@ -3,9 +3,9 @@ module main
 
 import os
 import antono2.glfw
-import antono2.imgui
-import antono2.imgui.impl_glfw
-import antono2.imgui.impl_vulkan
+import antono2.imgui_std as imgui
+import antono2.imgui_std.impl_glfw
+import antono2.imgui_std.impl_vulkan
 import antono2.vulkan as vk
 
 fn no_vulkan_function(function_name &char, user_data voidptr) voidptr {

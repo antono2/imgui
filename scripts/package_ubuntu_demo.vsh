@@ -6,7 +6,7 @@ import tooling
 
 const demo_executable = 'v_imgui_demo'
 const system_libraries = '/usr/lib/x86_64-linux-gnu'
-const imgui_library = 'libvimgui.so'
+const imgui_library = 'libvimgui_std.so'
 const system_runtime_libraries = ['libglfw.so.3', 'libstdc++.so.6', 'libgcc_s.so.1']
 const executable_mode = 0o755
 const data_mode = 0o644

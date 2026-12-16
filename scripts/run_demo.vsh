@@ -1,11 +1,13 @@
 #!/usr/bin/env -S v run
+
 // Prepares and launches the desktop demo with the chosen native-library configuration.
 
 import os
+import rand
 import tooling
 
 fn usage() {
-	println('Usage: ./scripts/run_demo.vsh [--build-only|--native-only] [--demo-directory PATH] [--demo-source PATH] [--demo-revision REF]\n\nBuild the native library and launch the pinned GLFW/Vulkan demo.\nA supplied checkout is used as-is. Compiling the bindings can need about 11 GiB.\nOn Windows: v run scripts/run_demo.vsh [options]')
+	println('Usage: ./scripts/run_demo.vsh [--build-only|--native-only] [--demo-directory PATH] [--demo-source PATH] [--demo-revision REF]\n\nBuild the native library and launch the pinned GLFW/Vulkan demo.\nThe demo is staged with imports for the standard bindings. Compiling the bindings can need about 11 GiB.\nOn Windows: v run scripts/run_demo.vsh [options]')
 }
 
 fn run() ! {
@@ -105,15 +107,20 @@ fn run() ! {
 		tooling.copy(library, os.join_path(links, 'glfw3.lib'))!
 		os.setenv('GLFW_INCLUDE', os.dir(os.dir(header)), true)
 		os.setenv('GLFW_LIB', links, true)
-		_ = tooling.find_file(os.join_path(root, 'lib'), ['vimgui.lib'], '')!
-		tooling.copy(tooling.find_file(os.join_path(root, 'lib'), ['vimgui.dll'], '')!, os.join_path(runtime, 'vimgui.dll'))!
+		_ = tooling.find_file(os.join_path(root, 'lib'), ['vimgui_std.lib'], '')!
+		tooling.copy(tooling.find_file(os.join_path(root, 'lib'), ['vimgui_std.dll'], '')!, os.join_path(runtime, 'vimgui_std.dll'))!
 		tooling.copy(tooling.find_file(native_dir, ['glfw3.dll'], '')!, os.join_path(runtime, 'glfw3.dll'))!
 	}
 	os.mkdir_all(runtime)!
 	demo_binary := os.join_path(runtime, 'v_imgui_demo' + extension)
 	module_path := tooling.demo_module_path(root, runtime)!
+	staging := os.join_path(runtime, 'source-${rand.uuid_v4()[..8]}')
+	defer {
+		os.rmdir_all(staging) or { eprintln(err) }
+	}
+	staged_demo := tooling.stage_standard_demo(demo_directory, demo_source, staging)!
 	tooling.command(tooling.compiler(), ['-old-compiler', '-path', module_path, '-cc', cc, '-o',
-		demo_binary, demo_source])!
+		demo_binary, staged_demo])!
 	println('Built ${demo_binary}')
 	if !build_only { tooling.command(demo_binary, [])! }
 }

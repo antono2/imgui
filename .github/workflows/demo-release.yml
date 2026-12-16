@@ -27,14 +27,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: source/modules/antono2/imgui
+          path: source/modules/antono2/imgui_std
           submodules: recursive
       - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
         with:
           version: 0.5.2
       - name: Resolve tested demo compatibility
         id: compat
-        run: v run source/modules/antono2/imgui/scripts/check_demo_release.vsh compatibility
+        run: v run source/modules/antono2/imgui_std/scripts/check_demo_release.vsh compatibility
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: antono2/vulkan
@@ -66,18 +66,18 @@ jobs:
           ref: ${{ steps.compat.outputs.linux_tcc }}
           path: toolchain/v/thirdparty/tcc
       - name: Build official V compiler
-        run: v run source/modules/antono2/imgui/scripts/check_native.vsh compiler toolchain/v
+        run: v run source/modules/antono2/imgui_std/scripts/check_native.vsh compiler toolchain/v
       - name: Verify the declared dependency graph
-        run: v run source/modules/antono2/imgui/scripts/check_installed_deps.vsh
+        run: v run source/modules/antono2/imgui_std/scripts/check_installed_deps.vsh
       - name: Install native dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential cmake libglfw3-dev libvulkan-dev libvulkan-volk-dev patchelf pkg-config mesa-vulkan-drivers xauth xvfb
       - name: Verify generated upstream variant and build entry points
-        run: v run source/modules/antono2/imgui/scripts/check_demo_release.vsh variant
+        run: v run source/modules/antono2/imgui_std/scripts/check_demo_release.vsh variant
       - name: Compile V demo
-        run: v run source/modules/antono2/imgui/scripts/run_demo.vsh --build-only --demo-directory source/demo
+        run: v run source/modules/antono2/imgui_std/scripts/run_demo.vsh --build-only --demo-directory source/demo
       - name: Package and verify
         id: variant
-        working-directory: source/modules/antono2/imgui
+        working-directory: source/modules/antono2/imgui_std
         run: >-
           v run scripts/package_ubuntu_demo.vsh
           --output-directory "$RUNNER_TEMP" --github-output "$GITHUB_OUTPUT" --smoke
@@ -97,14 +97,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: source/modules/antono2/imgui
+          path: source/modules/antono2/imgui_std
           submodules: recursive
       - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
         with:
           version: 0.5.2
       - name: Resolve tested demo compatibility
         id: compat
-        run: v run source/modules/antono2/imgui/scripts/check_demo_release.vsh compatibility
+        run: v run source/modules/antono2/imgui_std/scripts/check_demo_release.vsh compatibility
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: antono2/vulkan
@@ -137,9 +137,9 @@ jobs:
         working-directory: toolchain/v
         run: makev.bat -msvc --local
       - name: Add V compiler to PATH
-        run: v run source/modules/antono2/imgui/scripts/check_native.vsh compiler-path toolchain/v
+        run: v run source/modules/antono2/imgui_std/scripts/check_native.vsh compiler-path toolchain/v
       - name: Verify the declared dependency graph
-        run: v run source/modules/antono2/imgui/scripts/check_installed_deps.vsh
+        run: v run source/modules/antono2/imgui_std/scripts/check_installed_deps.vsh
       - name: Install Vulkan SDK and SwiftShader test artifacts
         uses: antono2/vulkan/.github/actions/setup-vulkan-ci@0c2a5f832ea6792df3f34a6e1ef7390743162bd1
         with:
@@ -147,14 +147,14 @@ jobs:
           artifact-tag: ${{ steps.compat.outputs.ci_runtime }}
           volk-revision: ${{ steps.compat.outputs.volk }}
       - name: Check Windows setup entry point syntax
-        working-directory: source/modules/antono2/imgui
+        working-directory: source/modules/antono2/imgui_std
         run: v -check-syntax setup.vsh
       - name: Build Windows demo and native libraries
-        working-directory: source/modules/antono2/imgui
+        working-directory: source/modules/antono2/imgui_std
         run: v run scripts/run_demo.vsh --build-only --demo-directory "$env:GITHUB_WORKSPACE\source\demo"
       - name: Package and verify
         id: variant
-        working-directory: source/modules/antono2/imgui
+        working-directory: source/modules/antono2/imgui_std
         run: >-
           v run scripts/package_windows_demo.vsh --output-directory "$env:RUNNER_TEMP"
           --github-output "$env:GITHUB_OUTPUT"
@@ -178,14 +178,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: source/modules/antono2/imgui
+          path: source/modules/antono2/imgui_std
           submodules: recursive
       - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
         with:
           version: 0.5.2
       - name: Resolve tested demo compatibility
         id: compat
-        run: v run source/modules/antono2/imgui/scripts/check_demo_release.vsh compatibility
+        run: v run source/modules/antono2/imgui_std/scripts/check_demo_release.vsh compatibility
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: antono2/vulkan
@@ -217,11 +217,11 @@ jobs:
           ref: ${{ steps.compat.outputs.v3_tcc }}
           path: toolchain/v/thirdparty/tcc
       - name: Build pinned V3 compiler
-        run: v run source/modules/antono2/imgui/scripts/check_native.vsh compiler toolchain/v
+        run: v run source/modules/antono2/imgui_std/scripts/check_native.vsh compiler toolchain/v
       - name: Verify the declared dependency graph
-        run: v run source/modules/antono2/imgui/scripts/check_installed_deps.vsh
+        run: v run source/modules/antono2/imgui_std/scripts/check_installed_deps.vsh
       - name: Check generated bindings and demo
-        run: v run source/modules/antono2/imgui/scripts/check_demo_release.vsh frontend source/demo
+        run: v run source/modules/antono2/imgui_std/scripts/check_demo_release.vsh frontend source/demo
 
   linux-v-master:
     name: Advisory current V master and dependency masters
@@ -236,14 +236,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: source/modules/antono2/imgui
+          path: source/modules/antono2/imgui_std
           submodules: recursive
       - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
         with:
           version: 0.5.2
       - name: Resolve tested demo compatibility
         id: compat
-        run: v run source/modules/antono2/imgui/scripts/check_demo_release.vsh compatibility
+        run: v run source/modules/antono2/imgui_std/scripts/check_demo_release.vsh compatibility
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: antono2/vulkan
@@ -265,7 +265,7 @@ jobs:
           ref: master
           path: toolchain/v
       - name: Build current V master
-        run: v run source/modules/antono2/imgui/scripts/check_native.vsh compiler toolchain/v master
+        run: v run source/modules/antono2/imgui_std/scripts/check_native.vsh compiler toolchain/v master
       - name: Install native dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential cmake libglfw3-dev libvulkan-dev libvulkan-volk-dev pkg-config
       - name: Stage headers matching Vulkan master
@@ -273,14 +273,14 @@ jobs:
         with:
           bindings-path: source/modules/antono2/vulkan
       - name: Check generated bindings with V3
-        working-directory: source/modules/antono2/imgui
+        working-directory: source/modules/antono2/imgui_std
         run: |
           v -check-syntax imgui.v
           v -check-syntax implot/implot.v
       - name: Check demo APIs against dependency masters
-        run: v -check -path "$VMODULES/antono2|@vlib|@vmodules" source/demo
+        run: v run source/modules/antono2/imgui_std/scripts/check_demo_release.vsh consumer-api source/demo
       - name: Build and link moving-dependency consumer
-        run: v run source/modules/antono2/imgui/scripts/check_demo_release.vsh moving-consumer "$RUNNER_TEMP"
+        run: v run source/modules/antono2/imgui_std/scripts/check_demo_release.vsh moving-consumer "$RUNNER_TEMP"
 
   required-checks:
     if: always()

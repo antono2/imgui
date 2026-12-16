@@ -1,7 +1,7 @@
 // Wraps the Metal renderer using caller-supplied device, command buffer and render encoder objects.
 module impl_metal
 
-import antono2.imgui
+import antono2.imgui_std as imgui
 
 #flag -I @VMODROOT/native/apple
 #include "vimgui_metal.h"
