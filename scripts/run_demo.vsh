@@ -119,8 +119,8 @@ fn run() ! {
 		os.rmdir_all(staging) or { eprintln(err) }
 	}
 	staged_demo := tooling.stage_standard_demo(demo_directory, demo_source, staging)!
-	tooling.command(tooling.compiler(), ['-old-compiler', '-path', module_path, '-cc', cc, '-o',
-		demo_binary, staged_demo])!
+	tooling.command(tooling.compiler(), ['-path', module_path, '-cc', cc, '-o', demo_binary,
+		staged_demo])!
 	println('Built ${demo_binary}')
 	if !build_only { tooling.command(demo_binary, [])! }
 }
