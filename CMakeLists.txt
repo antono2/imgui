@@ -124,7 +124,16 @@ if(VIMGUI_PROFILE STREQUAL "desktop")
 	include_directories(${Vulkan_INCLUDE_DIRS})
 endif()
 if(NOT VIMGUI_PROFILE STREQUAL "apple-metal")
-	list(APPEND IMGUI_SOURCES ${BACKENDS_FOLDER}/imgui_impl_vulkan.cpp)
+	set(VULKAN_BACKEND "${BACKENDS_FOLDER}/imgui_impl_vulkan.cpp")
+	file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/UPSTREAM_VARIANT" upstream_variant LIMIT_COUNT 1)
+	if(VIMGUI_PROFILE STREQUAL "desktop" AND upstream_variant STREQUAL "docking")
+		include(cmake/DockingVulkanViewportBuffers.cmake)
+		set(VULKAN_BACKEND "${CMAKE_CURRENT_BINARY_DIR}/imgui_impl_vulkan.cpp")
+		vimgui_docking_vulkan_backend("${CMAKE_CURRENT_SOURCE_DIR}/${BACKENDS_FOLDER}/imgui_impl_vulkan.cpp" "${VULKAN_BACKEND}")
+		set_source_files_properties("${VULKAN_BACKEND}" PROPERTIES
+			INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${BACKENDS_FOLDER}")
+	endif()
+	list(APPEND IMGUI_SOURCES "${VULKAN_BACKEND}")
 endif()
 
 # Platform backend
