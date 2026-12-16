@@ -208,10 +208,9 @@ jobs:
         run: v run scripts/check_native.vsh apple-link build/ci-apple "${{ runner.temp }}" "${{ matrix.sdk }}" "${{ matrix.arch }}"
       - name: Verify architecture and wrapper export
         run: v run scripts/check_native.vsh apple-verify build/ci-apple "${{ matrix.sdk }}" "${{ matrix.arch }}"
-      - name: Attempt an iOS Simulator Metal frame
-        if: matrix.sdk == 'iphonesimulator' && ((matrix.arch == 'x86_64' && runner.arch == 'X64') || (matrix.arch == 'arm64' && runner.arch == 'ARM64'))
-        continue-on-error: true
-        timeout-minutes: 15
+      - name: Run iOS Simulator Metal probes
+        if: matrix.sdk == 'iphonesimulator'
+        timeout-minutes: 32
         run: v run scripts/run_ios_simulator_smoke.vsh build/ci-apple/vimgui_ios_demo.app
 
   mobile-required-checks:
