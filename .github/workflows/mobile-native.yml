@@ -153,8 +153,20 @@ jobs:
         with:
           submodules: recursive
       - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
+        if: matrix.sdk != 'iphoneos'
         with:
           version: 0.5.2
+      # The system unzip on macOS 26 rejects a symlink in the V release archive.
+      - name: Bootstrap V on macOS 26
+        if: matrix.sdk == 'iphoneos'
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output v_macos_arm64.zip https://github.com/vlang/v/releases/download/0.5.2/v_macos_arm64.zip
+          printf '%s  %s\n' e539a8dc3aeea47267f3cf00c25c4f0a364d8037fb13f5379d2a574a7abac8ee v_macos_arm64.zip | shasum -a 256 -c
+          ditto -x -k v_macos_arm64.zip v-release
+          "$PWD/v-release/v/v" version
+          printf '%s\n' "$PWD/v-release/v" >> "$GITHUB_PATH"
       - name: Validate and resolve tested compatibility
         id: compat
         shell: bash
