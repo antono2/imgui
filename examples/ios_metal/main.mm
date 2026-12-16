@@ -9,6 +9,8 @@
 #import <UIKit/UIKit.h>
 
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 static void write_status(NSString* status)
@@ -16,6 +18,16 @@ static void write_status(NSString* status)
     NSString* path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"vimgui-metal-status.txt"];
     [status writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
     NSLog(@"vimgui-ios-demo: %@", status);
+}
+
+// Returning from the smoke app avoids an external simctl terminate between probes.
+static void finish_smoke(NSString* status)
+{
+    std::fprintf(stderr, "vimgui-ios-demo: %s\n", status.UTF8String);
+    std::fflush(stderr);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        std::exit([status hasSuffix:@"_frame_completed"] ? EXIT_SUCCESS : EXIT_FAILURE);
+    });
 }
 
 @interface VImGuiView : MTKView
@@ -101,7 +113,10 @@ static int text_callback(ImGuiInputTextCallbackData* data)
     self.view = view;
     if (device == nil)
     {
-        write_status(@"metal_unavailable");
+        if (_keyboardSmoke || _compositionSmoke || _overflowSmoke)
+            finish_smoke(@"metal_unavailable");
+        else
+            write_status(@"metal_unavailable");
         return;
     }
     _commandQueue = [device newCommandQueue];
@@ -116,7 +131,12 @@ static int text_callback(ImGuiInputTextCallbackData* data)
     ImGui::StyleColorsDark();
     _ready = _commandQueue != nil && vimgui_ios_init() && vimgui_metal_init((__bridge void*)device);
     if (!_ready)
-        write_status(@"backend_init_failed");
+    {
+        if (_keyboardSmoke || _compositionSmoke || _overflowSmoke)
+            finish_smoke(@"backend_init_failed");
+        else
+            write_status(@"backend_init_failed");
+    }
     else
     {
         _richText = vimgui_ios_text_view_create((__bridge void*)view);
@@ -289,7 +309,7 @@ static int text_callback(ImGuiInputTextCallbackData* data)
     [buffer presentDrawable:drawable];
     if (_compositionSmoke && _richFailed)
     {
-        write_status([NSString stringWithFormat:@"composition_bridge_failed_%d", _richError]);
+        finish_smoke([NSString stringWithFormat:@"composition_bridge_failed_%d", _richError]);
         _compositionSmoke = NO;
         _reportedFrame = YES;
     }
@@ -298,13 +318,13 @@ static int text_callback(ImGuiInputTextCallbackData* data)
         _reportedFrame = YES;
         const BOOL safe_fallback = _richError == 2 && _fallbackReady && _text[0] == '\0';
         [buffer addCompletedHandler:^(id<MTLCommandBuffer> completed) {
-            write_status(completed.status == MTLCommandBufferStatusCompleted && safe_fallback
+            finish_smoke(completed.status == MTLCommandBufferStatusCompleted && safe_fallback
                              ? @"overflow_fallback_frame_completed" : @"overflow_fallback_failed");
         }];
     }
     if (_keyboardSmoke && !_keyboardVerified && ++_keyboardSmokeFrames > 300)
     {
-        write_status(_keyboardInjected ? @"keyboard_input_mismatch" : @"keyboard_responder_unavailable");
+        finish_smoke(_keyboardInjected ? @"keyboard_input_mismatch" : @"keyboard_responder_unavailable");
         _keyboardSmoke = NO;
         _reportedFrame = YES;
     }
@@ -313,13 +333,17 @@ static int text_callback(ImGuiInputTextCallbackData* data)
     {
         _reportedFrame = YES;
         const BOOL two_windows_visible = visible_windows == 2;
+        const BOOL smoke = _compositionSmoke || _keyboardSmoke;
+        NSString* success = _compositionSmoke ? @"composition_frame_completed"
+                            : _keyboardSmoke ? @"keyboard_input_frame_completed"
+                            : @"multi_window_frame_completed";
         [buffer addCompletedHandler:^(id<MTLCommandBuffer> completed) {
-            write_status(completed.status != MTLCommandBufferStatusCompleted
-                             ? @"frame_failed"
-                             : (two_windows_visible ? (_compositionSmoke ? @"composition_frame_completed"
-                                                     : _keyboardSmoke ? @"keyboard_input_frame_completed"
-                                                                       : @"multi_window_frame_completed")
-                                                    : @"multi_window_missing"));
+            NSString* status = completed.status != MTLCommandBufferStatusCompleted ? @"frame_failed"
+                               : two_windows_visible ? success : @"multi_window_missing";
+            if (smoke)
+                finish_smoke(status);
+            else
+                write_status(status);
         }];
     }
     [buffer commit];
