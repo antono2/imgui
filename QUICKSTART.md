@@ -6,8 +6,8 @@ checkout on Linux or macOS with `./setup.vsh`, or on Windows with
 the native Dear ImGui/ImPlot library; LuaJIT and the binding generator are not
 required.
 
-Use a current compiler built from the official `vlang/v` repository. The tagged
-V 0.5.2 release lacks process APIs used by these scripts. The exact V and
+Use V 0.5.3 or a current compiler built from the official `vlang/v` repository.
+The tagged V 0.5.2 release lacks process APIs used by these scripts. The exact V and
 bootstrap revisions tested on Linux, macOS and Windows are recorded in
 [the tooling workflow](.github/workflows/portable-tooling.yml).
 
@@ -40,9 +40,8 @@ the ignored `build/` directory. It installs the pinned V dependencies through
 VPM and resolves `antono2.imgui` to this checkout, including when the clone has
 a custom directory name. The build directory holds a local module link (a
 junction on Windows); existing installed ImGui copies are not replaced. It does
-not regenerate these bindings. The demo uses V’s compatibility compiler
-(`-old-compiler`), which has passed the rendering smoke test. V3 compilation
-is checked separately in CI; its Vulkan rendering path is not yet supported.
+not regenerate these bindings. The demo builds with the selected V compiler.
+The Linux CI runs the GLFW/Vulkan demo with V 0.5.3.
 
 ## Fedora
 
