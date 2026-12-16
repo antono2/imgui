@@ -5,7 +5,7 @@ import os
 import rand
 import strconv
 
-const native_library = 'libvimgui.so'
+const native_library = 'libvimgui_std.so'
 const activity_library = 'libvimgui_android_demo.so'
 const widget_library = 'libvimgui_android_ui.so'
 const minimum_android_api = '24'
@@ -174,7 +174,7 @@ fn configure_android(root string, build string, tools AndroidTools, accessible b
 
 fn build_widgets(root string, build string, ui string, tools AndroidTools, appui bool) ! {
 	modules := os.join_path(build, 'vmodules')
-	local := os.join_path(modules, 'antono2', 'imgui')
+	local := os.join_path(modules, 'antono2', 'imgui_std')
 	os.mkdir_all(os.dir(local))!
 	if os.is_link(local) {
 		if os.real_path(local) != root {

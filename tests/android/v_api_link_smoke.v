@@ -1,9 +1,9 @@
 // Checks the V Android API against the native library at link time.
 module main
 
-import antono2.imgui
-import antono2.imgui.impl_android
-import antono2.imgui.impl_mobile
+import antono2.imgui_std as imgui
+import antono2.imgui_std.impl_android
+import antono2.imgui_std.impl_mobile
 
 fn main() {
 	context := imgui.create_context(unsafe { nil })

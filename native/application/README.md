@@ -24,7 +24,7 @@ path. `examples/accessible_review/main.v` exercises 100,000 synthetic rows.
 `--smoke-test` exits after five rendered frames.
 
 The standalone desktop host builds its own ImGui core. Do not link it alongside
-a separate `libvimgui` in the same process. Embedding applications instead enable
+a separate `libvimgui_std` in the same process. Embedding applications instead enable
 `VIMGUI_APPLICATION_UI=ON` in the root CMake project and use `-d appui_embedded`
 with the V module. Their existing host owns the ImGui context and backend loop.
 Call `initialize`, `begin_frame`, the UI callback, `end_frame` and `shutdown` at
@@ -113,7 +113,7 @@ passing it across threads. Detach the adapter on the OS UI thread before releasi
 that thread's reference. The render owner can then free its detached reference
 independently. `android/java/io/antono2/imgui/ImGuiAccessibility.java` implements
 this ownership pattern, schedules accessibility updates on the UI thread and
-must be closed before its host View is destroyed. Load `libvimgui` before using
+must be closed before its host View is destroyed. Load `libvimgui_std` before using
 the Java helper; hosts should report `hasFailed()` and offer a retry.
 
 `scripts/run_android_accessible.sh --build-only` packages an independent Android

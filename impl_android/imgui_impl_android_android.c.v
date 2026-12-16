@@ -1,7 +1,7 @@
 // Exposes Android window, text, clipboard and gamepad integration to V callers.
 module impl_android
 
-import antono2.imgui
+import antono2.imgui_std as imgui
 
 #flag -I @VMODROOT/native/android
 #include "vimgui_android.h"

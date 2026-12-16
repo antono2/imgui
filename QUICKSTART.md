@@ -17,8 +17,8 @@ Install [V](https://github.com/vlang/v), then clone and run the included setup
 check:
 
 ```sh
-git clone --recursive https://github.com/antono2/imgui
-cd imgui
+git clone --branch standard --recursive https://github.com/antono2/imgui imgui_std
+cd imgui_std
 ./setup.vsh --check
 ```
 
@@ -37,7 +37,7 @@ Build the shared native library and launch the pinned GLFW/Vulkan example:
 
 The demo runner downloads the tested `antono2/v_imgui_examples` revision into
 the ignored `build/` directory. It installs the pinned V dependencies through
-VPM and resolves `antono2.imgui` to this checkout, including when the clone has
+VPM and resolves the staged demo’s `antono2.imgui_std` imports to this checkout, including when the clone has
 a custom directory name. The build directory holds a local module link (a
 junction on Windows); existing installed ImGui copies are not replaced. It does
 not regenerate these bindings. The demo uses V’s compatibility compiler
@@ -132,7 +132,7 @@ For a reproducible bundled GLFW build:
 
 For a desktop example in a subdirectory of an existing checkout, the shared
 `scripts/run_demo.vsh` accepts `--demo-directory` for the checkout root and
-`--demo-source` for the V source directory. A supplied checkout is used as-is;
-omitting `--demo-source` compiles its root. `--native-only` builds just the
+`--demo-source` for a V source directory or file inside that checkout. The runner
+stages a copy with standard imports. Omitting `--demo-source` compiles its root. `--native-only` builds just the
 native library. On Windows, prefix the build commands above with `v run`
 instead of `./`.

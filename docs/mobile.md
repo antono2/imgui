@@ -16,7 +16,7 @@ Android requires NDK r27c and Vulkan-capable API 24 or newer:
 ```
 
 `arm64-v8a` and `x86_64` are also supported. The corresponding output is
-`lib/android-vulkan/<abi>/freetype/libvimgui.so`. Omit `--freetype bundled`
+`lib/android-vulkan/<abi>/freetype/libvimgui_std.so`. Omit `--freetype bundled`
 for a build using stb_truetype; it goes in `lib/android-vulkan/<abi>/`.
 
 On macOS with Xcode installed:
@@ -30,14 +30,14 @@ On macOS with Xcode installed:
   --apple-arch arm64 --freetype bundled
 ```
 
-The output is `lib/apple-metal/<sdk>/<arch>[/freetype]/libvimgui.dylib`.
+The output is `lib/apple-metal/<sdk>/<arch>[/freetype]/libvimgui_std.dylib`.
 Device builds use the iPhoneOS SDK and do not require signing until embedded
 in an app. Simulator builds are separate for `arm64` and `x86_64`. For macOS
 Metal in V, select `-d imgui_metal`; ordinary macOS builds remain GLFW/Vulkan.
 For the FreeType output, also compile the V app with `-d use_freetype`. For an
 iOS device V build, select `-d imgui_ios_device`; otherwise iOS selects the
 simulator library for the target architecture.
-`--linkage static` produces `libvimgui.a` in the same profile directory; select
+`--linkage static` produces `libvimgui_std.a` in the same profile directory; select
 it from V with `-d imgui_static`. Bundled FreeType also produces a separate
 `libfreetype.a`, selected automatically by the V linker flags.
 
@@ -262,7 +262,7 @@ keyboard input, text composition, and overflow fallback through Metal.
 
 For the connected-device checks, set `ANDROID_NDK_HOME` and run
 `v run scripts/run_android_probes.vsh`. It builds for the device's reported ABI,
-stages the two probes and `libvimgui.so` under
+stages the two probes and `libvimgui_std.so` under
 `/data/local/tmp/io.antono2.vimgui.probe`, runs both, and removes the staged files.
 Set `ANDROID_SERIAL` when more than one device is connected. Use
 `ANDROID_ABI` and `--build-only` to cross-build without a connected device.

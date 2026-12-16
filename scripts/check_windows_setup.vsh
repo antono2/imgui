@@ -22,7 +22,7 @@ fn run(args []string) ! {
 	bootstrap_script('scripts/setup_windows.ps1', ['-CacheDirectory', cache])!
 	bootstrap_script('scripts/setup_windows.ps1', ['-CacheDirectory', cache])!
 	bootstrap_script('scripts/setup_windows.ps1', ['-CacheDirectory', cache, '-PrepareOnly'])!
-	for name in ['v_imgui_demo.exe', 'vimgui.dll', 'glfw3.dll'] {
+	for name in ['v_imgui_demo.exe', 'vimgui_std.dll', 'glfw3.dll'] {
 		artifact := os.join_path('build', 'windows-demo', name)
 		if !os.is_file(artifact) {
 			return error('Missing demo artifact: ${artifact}')

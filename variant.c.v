@@ -1,5 +1,5 @@
 // Exposes docking and viewport controls that remain safe to call on either upstream variant.
-module imgui
+module imgui_std
 
 #flag -I @VMODROOT
 

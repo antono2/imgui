@@ -3,7 +3,7 @@
 module impl_vulkan
 
 import antono2.vulkan as vk
-import antono2.imgui
+import antono2.imgui_std as imgui
 
 #flag -I @VMODROOT/include/imgui/backends
 #flag -I @VMODROOT/include

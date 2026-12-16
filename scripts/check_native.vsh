@@ -18,7 +18,7 @@ const usage_status = 2
 const native_build_jobs = 4
 const macos_deployment_target = '11.0'
 const ios_deployment_target = '13.0'
-const apple_library = 'libvimgui.dylib'
+const apple_library = 'libvimgui_std.dylib'
 const apple_link_smoke_library = 'libvimgui_apple_link_smoke.dylib'
 const ios_demo_name = 'vimgui_ios_demo'
 
@@ -76,7 +76,7 @@ fn linux_probes(build string) ! {
 
 fn module_path(root string, scratch string) !string {
 	modules := os.join_path(scratch, 'vmodules')
-	package := os.join_path(modules, 'antono2', 'imgui')
+	package := os.join_path(modules, 'antono2', 'imgui_std')
 	if os.exists(package) || os.is_link(package) {
 		if os.real_path(package) != os.real_path(root) {
 			return error('Module path points to another checkout: ${package}')
@@ -90,8 +90,8 @@ fn module_path(root string, scratch string) !string {
 
 fn linux_callback(root string, build string, scratch string) ! {
 	path := module_path(root, scratch)!
-	tooling.copy(os.join_path(build, 'lib', 'libvimgui.so'), os.join_path(root, 'lib', 'freetype',
-		'libvimgui.so'))!
+	tooling.copy(os.join_path(build, 'lib', 'libvimgui_std.so'), os.join_path(root, 'lib', 'freetype',
+		'libvimgui_std.so'))!
 	probe := os.join_path(scratch, 'vimgui-input-text-callback')
 	tooling.command(tooling.compiler(), ['-path', path, '-d', 'use_freetype', '-o', probe,
 		os.join_path(root, 'tests', 'input_text_callback.v')])!

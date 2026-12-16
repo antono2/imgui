@@ -1,7 +1,7 @@
 // Demonstrates accessible application widgets, searchable content and frame callbacks through appui.
 module main
 
-import antono2.imgui.appui
+import antono2.imgui_std.appui
 import os
 
 struct Demo {

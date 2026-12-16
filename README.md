@@ -30,7 +30,8 @@ This repository supports both official Dear ImGui lines:
 
 - `master` is the default **docking** build. It includes docking and
   multi-viewport support while retaining the normal Dear ImGui API.
-- The `standard` branch tracks Dear ImGui's smaller standard line.
+- The `standard` branch exposes the standard line as `antono2.imgui_std`.
+  The docking build keeps the existing `antono2.imgui` import.
 
 The standard line tracks Dear ImGui `1.93.0`; the docking line remains on
 `1.92.9b` until its upstream generated docking API is ready. See
@@ -64,16 +65,34 @@ Run `v install` in this checkout to install the tested dependency versions from
 [`v.mod`](v.mod). Keep those pins aligned with `compatibility.json`.
 
 ## Install
-```bash
-v install antono2.imgui
-# Build libvimgui for this machine (without regenerating V bindings)
-cd ~/.vmodules/antono2/imgui
-./build_vimgui.vsh
+
+Current V can install this branch directly from its Git URL, using the module
+name in its manifest:
+
+```sh
+v install https://github.com/antono2/imgui.git@standard
 ```
+
+After the URL install, run `./setup.vsh` in the installed module directory.
+You can also install and set up the module with Git:
+
+```bash
+modules="${VMODULES:-$HOME/.vmodules}"
+mkdir -p "$modules/antono2"
+git clone --branch standard --recurse-submodules https://github.com/antono2/imgui.git "$modules/antono2/imgui_std"
+cd "$modules/antono2/imgui_std"
+./setup.vsh
+```
+
+Use `import antono2.imgui_std as imgui` in your V application. Update backend
+and ImPlot imports to `antono2.imgui_std.impl_glfw`,
+`antono2.imgui_std.impl_vulkan` and `antono2.imgui_std.implot` as applicable.
+The variants can be installed side by side. Use one variant per application
+because both export the same upstream C API.
 
 ### Native-library choices
 
-The default uses a shared `libvimgui` and the system GLFW development package:
+The default uses a shared `libvimgui_std` and the system GLFW development package:
 
 ```bash
 ./build_vimgui.vsh --linkage shared --glfw system
@@ -96,17 +115,17 @@ reproducible application bundle:
 `VIMGUI_LINKAGE`, `VIMGUI_GLFW_PROVIDER` and `VIMGUI_GLFW_VERSION` provide the
 same choices as environment variables. System GLFW is preferable for distro
 packages. Bundled GLFW is preferable when shipping a matching `libglfw.so.3`
-beside `libvimgui.so`; use an `$ORIGIN` runtime path in the application package.
+beside `libvimgui_std.so`; use an `$ORIGIN` runtime path in the application package.
 
 ### Vulkan loader ownership
 
-`libvimgui` is built with `IMGUI_IMPL_VULKAN_NO_PROTOTYPES` and intentionally
+`libvimgui_std` is built with `IMGUI_IMPL_VULKAN_NO_PROTOTYPES` and intentionally
 does not link directly to `libvulkan`. A Volk-based application must initialize
 in this order:
 
 1. Call `volkInitialize()` before GLFW performs Vulkan discovery.
 2. Create the Vulkan instance and call `volkLoadInstance(instance)`.
-3. Immediately call `imgui.impl_vulkan.load_functions(...)` with a callback
+3. Immediately call `impl_vulkan.load_functions(...)` with a callback
    backed by `vkGetInstanceProcAddr`.
 4. Only then call helpers such as `select_physical_device`,
    `select_queue_family_index` or `vkinit`.
