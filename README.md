@@ -65,6 +65,17 @@ Run `v install` in this checkout to install the tested dependency versions from
 [`v.mod`](v.mod). Keep those pins aligned with `compatibility.json`.
 
 ## Install
+
+Current V can install this branch directly from its Git URL, using the module
+name in its manifest:
+
+```sh
+v install https://github.com/antono2/imgui.git@standard
+```
+
+After the URL install, run `./setup.vsh` in the installed module directory.
+You can also install and set up the module with Git:
+
 ```bash
 modules="${VMODULES:-$HOME/.vmodules}"
 mkdir -p "$modules/antono2"
