@@ -9,7 +9,6 @@
 #import <UIKit/UIKit.h>
 
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -23,8 +22,7 @@ static void write_status(NSString* status)
 // Returning from the smoke app avoids an external simctl terminate between probes.
 static void finish_smoke(NSString* status)
 {
-    std::fprintf(stderr, "vimgui-ios-demo: %s\n", status.UTF8String);
-    std::fflush(stderr);
+    write_status(status);
     dispatch_async(dispatch_get_main_queue(), ^{
         std::exit([status hasSuffix:@"_frame_completed"] ? EXIT_SUCCESS : EXIT_FAILURE);
     });

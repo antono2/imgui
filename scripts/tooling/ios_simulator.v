@@ -5,6 +5,7 @@ import os
 import time
 
 const ios_bundle_id = 'io.antono2.vimgui.ios-demo'
+const metal_status_file = 'vimgui-metal-status.txt'
 const simulator_command_timeout = 3 * time.minute
 const simulator_boot_timeout = 6 * time.minute
 
@@ -70,9 +71,12 @@ fn simulator_output(program string, args []string, deadline time.Duration) !stri
 	return (stdout + '\n' + stderr).trim_space()
 }
 
-fn run_simulator_probes(xcrun string, device string) ! {
+fn run_simulator_probes(xcrun string, device string, status_path string) ! {
 	mut failures := []string{}
 	for smoke in simulator_smokes {
+		if os.exists(status_path) {
+			os.rm(status_path)!
+		}
 		// Each app exits after reporting its Metal result. The launch flag also
 		// clears any previous instance left behind by a timed-out probe.
 		log := simulator_output(xcrun, ['simctl', 'launch', '--console-pty',
@@ -84,8 +88,14 @@ fn run_simulator_probes(xcrun string, device string) ! {
 		if log != '' {
 			println(log)
 		}
-		if !log.split_into_lines().any(it.trim_space() == 'vimgui-ios-demo: ${smoke.status}') {
-			failures << '${smoke.argument}: expected ${smoke.status}'
+		// simctl can lose the last console line as a quick probe exits.
+		status := os.read_file(status_path) or {
+			failures << '${smoke.argument}: no Metal frame result (expected ${smoke.status})'
+			continue
+		}
+		println('iOS Simulator Metal status: ${status.trim_space()}')
+		if status.trim_space() != smoke.status {
+			failures << '${smoke.argument}: expected ${smoke.status}, received ${status.trim_space()}'
 		}
 	}
 	if failures.len != 0 {
@@ -119,5 +129,7 @@ pub fn ios_simulator_smoke(args []string) ! {
 		os.join_path(app, 'Frameworks', 'libvimgui.dylib')], simulator_command_timeout)!
 	simulator_output('codesign', ['--force', '--sign', '-', app], simulator_command_timeout)!
 	simulator_output('xcrun', ['simctl', 'install', device, app], simulator_command_timeout)!
-	run_simulator_probes('xcrun', device)!
+	container := simulator_output('xcrun', ['simctl', 'get_app_container', device, ios_bundle_id,
+		'data'], simulator_command_timeout)!
+	run_simulator_probes('xcrun', device, os.join_path(container, 'tmp', metal_status_file))!
 }
