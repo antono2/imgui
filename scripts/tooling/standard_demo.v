@@ -1,3 +1,4 @@
+// Stages the desktop demo with standard ImGui imports for builds and API checks.
 module tooling
 
 import os
