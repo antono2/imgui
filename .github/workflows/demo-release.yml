@@ -16,6 +16,9 @@ concurrency:
   group: imgui-demo-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  V_C_ERROR_BUG_REPORT_DISABLED: '1'
+
 jobs:
   ubuntu24:
     runs-on: ubuntu-24.04
@@ -74,11 +77,6 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y build-essential cmake libglfw3-dev libvulkan-dev libvulkan-volk-dev patchelf pkg-config mesa-vulkan-drivers vulkan-validationlayers xauth xdotool xvfb
       - name: Verify generated upstream variant and build entry points
         run: v run source/modules/antono2/imgui/scripts/check_demo_release.vsh variant
-      - name: Select current V release for the rendering smoke test
-        uses: prantlf/setup-v-action@a7a7885e796b0f31dfe56053066e5ea2fe7eb9bd # v4.1.0 uses the version subcommand
-        with:
-          version: 0.5.3
-          install-dependencies: false
       - name: Compile V demo
         run: v run source/modules/antono2/imgui/scripts/run_demo.vsh --build-only --demo-directory source/demo
       - name: Validate a detached Vulkan viewport

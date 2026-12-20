@@ -19,6 +19,9 @@ concurrency:
   group: imgui-upstream-${{ github.event.pull_request.number || 'publication' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  V_C_ERROR_BUG_REPORT_DISABLED: '1'
+
 jobs:
   validate:
     name: Validate upstream update script
@@ -52,12 +55,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang/v
-          ref: c0bb94990c4c2cd080b27b4e2cbc88a347c6bb4c
+          ref: b14ce3766178d6cf716e6e6e17cae3ba9615537c
           path: toolchain/v
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang/vc
-          ref: 1bf1afbd0423212c7555801f5c9c0f56cb8558ab
+          ref: d49f0ca903a494d4251e23d8fc8912b7a7e22bf7
           path: toolchain/v/vc
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -138,13 +141,13 @@ jobs:
         if: steps.upstream.outputs.changed == 'true'
         with:
           repository: vlang/v
-          ref: c0bb94990c4c2cd080b27b4e2cbc88a347c6bb4c
+          ref: b14ce3766178d6cf716e6e6e17cae3ba9615537c
           path: toolchain/v
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: steps.upstream.outputs.changed == 'true'
         with:
           repository: vlang/vc
-          ref: 1bf1afbd0423212c7555801f5c9c0f56cb8558ab
+          ref: d49f0ca903a494d4251e23d8fc8912b7a7e22bf7
           path: toolchain/v/vc
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: steps.upstream.outputs.changed == 'true'
@@ -171,8 +174,6 @@ jobs:
         if: steps.upstream.outputs.changed == 'true'
         run: |
           set -euo pipefail
-          # The fallback binary needs its matching 0.5.2 vlib, not the
-          # adjacent V3 checkout's vlib. The installer records that root.
           test -x toolchain/v/v
           toolchain/v/v -o toolchain/c2v/c2v toolchain/c2v
           toolchain/c2v/c2v --version

@@ -16,6 +16,9 @@ concurrency:
   group: imgui-mobile-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  V_C_ERROR_BUG_REPORT_DISABLED: '1'
+
 jobs:
   linux-vulkan:
     name: Ubuntu Vulkan / FreeType offscreen
