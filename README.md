@@ -29,8 +29,11 @@ are updating the upstream API.
 This repository supports both official Dear ImGui lines:
 
 - `master` is the default **docking** build. It includes docking and
-  multi-viewport support while retaining the normal Dear ImGui API.
-- The `standard` branch tracks Dear ImGui's smaller standard line.
+  multi-viewport support and keeps the existing `antono2.imgui` import.
+- The [`standard` branch](https://github.com/antono2/imgui/tree/standard#install)
+  provides `antono2.imgui_std` from the same repository. Its installation
+  uses a separate module directory and native library. Use one variant in
+  each application because both export the same upstream C API.
 
 The standard line tracks Dear ImGui `1.93.0`; the docking line remains on
 `1.92.9b` until its upstream generated docking API is ready. See

@@ -6,8 +6,8 @@ import time
 
 const ios_bundle_id = 'io.antono2.vimgui.ios-demo'
 const metal_status_file = 'vimgui-metal-status.txt'
-const frame_status_attempts = 30
-const frame_status_poll_interval = time.second
+const simulator_command_timeout = 3 * time.minute
+const simulator_boot_timeout = 6 * time.minute
 
 struct SimulatorSmoke {
 	argument string
@@ -37,19 +37,71 @@ fn simulator_udid(listing string) ?string {
 	return none
 }
 
-fn wait_for_simulator_frame(status_path string, smoke SimulatorSmoke) ! {
-	for _ in 0 .. frame_status_attempts {
-		if os.is_file(status_path) {
-			status := os.read_file(status_path)!.trim_right('\r\n')
-			println('iOS Simulator Metal status: ${status}')
-			if status == smoke.status {
-				return
-			}
-			return error('Expected ${smoke.status} for ${smoke.argument}')
+fn simulator_output(program string, args []string, deadline time.Duration) !string {
+	label := '${program} ${args.join(' ')}'
+	println('Running ${label}')
+	mut child := os.new_process(executable(program)!)
+	child.set_args(args)
+	child.set_redirect_stdio()
+	child.use_pgroup = true
+	child.run()
+	defer { child.close() }
+	timer := time.new_stopwatch()
+	mut stdout := ''
+	mut stderr := ''
+	for child.is_alive() {
+		stdout += child.stdout_read()
+		stderr += child.stderr_read()
+		if timer.elapsed() >= deadline {
+			child.signal_pgkill()
+			child.wait()
+			return error('${label} timed out after ${deadline}\n${stdout}${stderr}')
 		}
-		time.sleep(frame_status_poll_interval)
+		time.sleep(100 * time.millisecond)
 	}
-	return error('iOS Simulator ${smoke.argument} launched but no frame status was reported')
+	for chunk := child.pipe_read(.stdout) or { '' }; chunk != ''; chunk = child.pipe_read(.stdout) or { '' } {
+		stdout += chunk
+	}
+	for chunk := child.pipe_read(.stderr) or { '' }; chunk != ''; chunk = child.pipe_read(.stderr) or { '' } {
+		stderr += chunk
+	}
+	if child.code != 0 {
+		return error('${label} failed with exit code ${child.code}\n${stdout}${stderr}')
+	}
+	return (stdout + '\n' + stderr).trim_space()
+}
+
+fn run_simulator_probes(xcrun string, device string, status_path string) ! {
+	mut failures := []string{}
+	for smoke in simulator_smokes {
+		if os.exists(status_path) {
+			os.rm(status_path)!
+		}
+		// Each app exits after reporting its Metal result. The launch flag also
+		// clears any previous instance left behind by a timed-out probe.
+		log := simulator_output(xcrun, ['simctl', 'launch', '--console-pty',
+			'--terminate-running-process', device, ios_bundle_id, smoke.argument],
+			simulator_command_timeout) or {
+			failures << '${smoke.argument}: ${err}'
+			continue
+		}
+		if log != '' {
+			println(log)
+		}
+		// simctl can lose the last console line as a quick probe exits.
+		status := os.read_file(status_path) or {
+			failures << '${smoke.argument}: no Metal frame result (expected ${smoke.status})'
+			continue
+		}
+		println('iOS Simulator Metal status: ${status.trim_space()}')
+		if status.trim_space() != smoke.status {
+			failures << '${smoke.argument}: expected ${smoke.status}, received ${status.trim_space()}'
+		}
+	}
+	if failures.len != 0 {
+		return error(failures.join('\n'))
+	}
+	println('All three iOS Simulator Metal probes completed.')
 }
 
 pub fn ios_simulator_smoke(args []string) ! {
@@ -62,29 +114,22 @@ pub fn ios_simulator_smoke(args []string) ! {
 		return error_with_code(usage, 2)
 	}
 	app := os.abs_path(args[0])
-	listing := output('xcrun', ['simctl', 'list', 'devices', 'available'])!
+	listing := simulator_output('xcrun', ['simctl', 'list', 'devices', 'available'],
+		simulator_command_timeout)!
 	device := simulator_udid(listing) or {
-		println('::warning::No available iPhone Simulator runtime; compile/link checks passed.')
-		return
+		return error('No available iPhone Simulator runtime.')
 	}
-	command('xcrun', ['simctl', 'boot', device])!
 	defer {
-		command('xcrun', ['simctl', 'shutdown', device]) or {}
-	}
-	command('xcrun', ['simctl', 'bootstatus', device, '-b'])!
-	command('codesign', ['--force', '--sign', '-', os.join_path(app, 'Frameworks', 'libvimgui.dylib')])!
-	command('codesign', ['--force', '--sign', '-', app])!
-	command('xcrun', ['simctl', 'install', device, app])!
-	container := output('xcrun', ['simctl', 'get_app_container', device, ios_bundle_id, 'data'])!
-	status_path := os.join_path(container, 'tmp', metal_status_file)
-	for index, smoke in simulator_smokes {
-		if os.exists(status_path) {
-			os.rm(status_path)!
-		}
-		command('xcrun', ['simctl', 'launch', device, ios_bundle_id, smoke.argument])!
-		wait_for_simulator_frame(status_path, smoke)!
-		if index < simulator_smokes.len - 1 {
-			command('xcrun', ['simctl', 'terminate', device, ios_bundle_id])!
+		simulator_output('xcrun', ['simctl', 'shutdown', device], simulator_command_timeout) or {
+			eprintln(err)
 		}
 	}
+	println(simulator_output('xcrun', ['simctl', 'bootstatus', device, '-b'], simulator_boot_timeout)!)
+	simulator_output('codesign', ['--force', '--sign', '-',
+		os.join_path(app, 'Frameworks', 'libvimgui.dylib')], simulator_command_timeout)!
+	simulator_output('codesign', ['--force', '--sign', '-', app], simulator_command_timeout)!
+	simulator_output('xcrun', ['simctl', 'install', device, app], simulator_command_timeout)!
+	container := simulator_output('xcrun', ['simctl', 'get_app_container', device, ios_bundle_id,
+		'data'], simulator_command_timeout)!
+	run_simulator_probes('xcrun', device, os.join_path(container, 'tmp', metal_status_file))!
 }
