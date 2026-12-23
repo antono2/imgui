@@ -60,10 +60,10 @@ Git remote and a simulated GitHub client.
 [The mobile workflow](.github/workflows/mobile-native.yml) runs an offscreen
 Vulkan/FreeType frame on Ubuntu, cross-builds Android for `armeabi-v7a`,
 `arm64-v8a` and `x86_64`, and compiles/links Metal for macOS, both iOS Simulator
-architectures and arm64 iPhoneOS. Simulator runtime is advisory because hosted
-runners may lack a usable Metal device; passing it does not validate real Apple
-hardware or IMEs. Android emulator and physical-device tests are separate from
-the required matrix.
+architectures and arm64 iPhoneOS. Both Simulator architectures run the keyboard,
+marked-text composition, and overflow fallback probes. Each probe launches a
+fresh process and reports its result after Metal completes the frame. Android
+emulator and physical-device tests are separate from the required matrix.
 
 To reproduce the Linux lane, install CMake, Ninja, GLFW, Vulkan, FreeType, and
 Mesa Lavapipe. Use the released V compiler for the native build and the pinned
