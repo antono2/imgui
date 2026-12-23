@@ -114,6 +114,17 @@ manual dispatch. Run `v run scripts/check_mobile_parity.vsh` locally after
 coordinated changes to both branches. Generated APIs, upstream submodules and
 variant-specific Vulkan bindings are deliberately excluded.
 
+The standard module uses different imports, native library names and demo
+staging. Docking also patches the desktop Vulkan backend. For shared files
+with these differences, [the review list](scripts/mobile_variant_blobs.txt)
+records exact Git blob pairs. Even a change on both sides requires review
+if the files still differ. Inspect each reported path with
+`git diff origin/master origin/standard -- <path>`. After confirming the
+difference is intentional, replace only its entry on both branches with
+the output of `git diff --raw --no-abbrev --no-renames origin/master origin/standard -- <path>`.
+Remove entries for files that become identical. Keep the workflow and
+simulator probes aligned across both branches.
+
 [The demo workflow](.github/workflows/demo-release.yml) builds Ubuntu 24.04
 x86_64 and Windows 10/11 x64 artifacts. The source path remains
 `scripts/run_demo.vsh`; prebuilding a demo is not a requirement for every
