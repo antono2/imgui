@@ -21,6 +21,7 @@ const shared_mobile_paths = [
 	'native',
 	'scripts/check_mobile_parity.sh',
 	'scripts/check_mobile_parity.vsh',
+	'scripts/mobile_variant_blobs.txt',
 	'scripts/run_android_demo.sh',
 	'scripts/run_android_demo.vsh',
 	'scripts/run_android_accessible.sh',
@@ -63,13 +64,18 @@ fn compare_mobile_branches(args []string) ! {
 		master + '^{commit}'])!
 	standard_commit := tooling.output('git', ['-C', root, 'rev-parse', '--verify', '--end-of-options',
 		standard + '^{commit}'])!
-	mut comparison := ['-C', root, 'diff', '--name-status', master_commit, standard_commit, '--']
+	// Match the exact path, modes and ordered blob IDs. Editing either side of
+	// a reviewed variant difference requires another review.
+	reviewed := os.read_lines(os.join_path(@DIR, 'mobile_variant_blobs.txt'))!
+	mut comparison := ['-C', root, 'diff', '--raw', '--no-abbrev', '--no-renames',
+		master_commit, standard_commit, '--']
 	comparison << shared_mobile_paths
-	changes := tooling.output('git', comparison)!
+	diff := tooling.output('git', comparison)!
+	changes := diff.split_into_lines().filter(it !in reviewed).join('\n')
 	if changes != '' {
 		return error('Shared mobile integration differs between ${master} and ${standard}:\n${changes}')
 	}
-	println('Shared mobile integration matches between ${master} and ${standard}.')
+	println('No unreviewed mobile differences between ${master} and ${standard}.')
 }
 
 compare_mobile_branches(os.args[1..]) or {
