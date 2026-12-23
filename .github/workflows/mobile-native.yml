@@ -1,3 +1,4 @@
+# Builds and checks the Android Vulkan and Apple Metal backends.
 name: Mobile native backends
 
 on:
@@ -14,6 +15,9 @@ permissions:
 concurrency:
   group: imgui-mobile-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  V_C_ERROR_BUG_REPORT_DISABLED: "1"
 
 jobs:
   linux-vulkan:
@@ -141,24 +145,24 @@ jobs:
             runner: macos-15
           - sdk: iphonesimulator
             arch: arm64
-            runner: macos-15
+            runner: macos-26
           - sdk: iphonesimulator
             arch: x86_64
-            runner: macos-15
+            runner: macos-15-intel
           - sdk: iphoneos
             arch: arm64
-            runner: macos-26
+            runner: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: recursive
       - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
-        if: matrix.sdk != 'iphoneos'
+        if: matrix.runner != 'macos-26'
         with:
           version: 0.5.2
       # The system unzip on macOS 26 rejects a symlink in the V release archive.
       - name: Bootstrap V on macOS 26
-        if: matrix.sdk == 'iphoneos'
+        if: matrix.runner == 'macos-26'
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
@@ -207,10 +211,9 @@ jobs:
         run: v run scripts/check_native.vsh apple-link build/ci-apple "${{ runner.temp }}" "${{ matrix.sdk }}" "${{ matrix.arch }}"
       - name: Verify architecture and wrapper export
         run: v run scripts/check_native.vsh apple-verify build/ci-apple "${{ matrix.sdk }}" "${{ matrix.arch }}"
-      - name: Attempt an iOS Simulator Metal frame
-        if: matrix.sdk == 'iphonesimulator' && ((matrix.arch == 'x86_64' && runner.arch == 'X64') || (matrix.arch == 'arm64' && runner.arch == 'ARM64'))
-        continue-on-error: true
-        timeout-minutes: 15
+      - name: Run iOS Simulator Metal probes
+        if: matrix.sdk == 'iphonesimulator'
+        timeout-minutes: 32
         run: v run scripts/run_ios_simulator_smoke.vsh build/ci-apple/vimgui_ios_demo.app
 
   mobile-required-checks:
