@@ -120,8 +120,9 @@ pub fn ios_simulator_smoke(args []string) ! {
 		return error('No available iPhone Simulator runtime.')
 	}
 	defer {
-		simulator_output('xcrun', ['simctl', 'shutdown', device], simulator_command_timeout) or {
+		_ = simulator_output('xcrun', ['simctl', 'shutdown', device], simulator_command_timeout) or {
 			eprintln(err)
+			''
 		}
 	}
 	println(simulator_output('xcrun', ['simctl', 'bootstatus', device, '-b'], simulator_boot_timeout)!)

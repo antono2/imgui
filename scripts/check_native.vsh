@@ -5,6 +5,7 @@ import tooling
 const usage = 'Usage: v run scripts/check_native.vsh COMMAND [ARGS...]
   compiler SOURCE [clang|master]
   compiler-path SOURCE
+  modules
   linux-build BUILD_DIRECTORY
   linux-probes BUILD_DIRECTORY
   linux-callback BUILD_DIRECTORY SCRATCH
@@ -233,6 +234,9 @@ fn run(args []string) ! {
 	}
 	root := os.dir(@DIR)
 	match true {
+		args == ['modules'] {
+			tooling.prepare_pinned_modules(root, os.vmodules_dir())!
+		}
 		args.len == 2 && args[0] == 'compiler' {
 			build_compiler(os.abs_path(args[1]), '')!
 		}
