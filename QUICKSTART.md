@@ -6,8 +6,8 @@ checkout on Linux or macOS with `./setup.vsh`, or on Windows with
 the native Dear ImGui/ImPlot library; LuaJIT and the binding generator are not
 required.
 
-Use a current compiler built from the official `vlang/v` repository. The tagged
-V 0.5.2 release lacks process APIs used by these scripts. The exact V and
+Use V 0.5.3 or a current compiler built from the official `vlang/v` repository.
+The tagged V 0.5.2 release lacks process APIs used by these scripts. The exact V and
 bootstrap revisions tested on Linux, macOS and Windows are recorded in
 [the tooling workflow](.github/workflows/portable-tooling.yml).
 
@@ -17,8 +17,8 @@ Install [V](https://github.com/vlang/v), then clone and run the included setup
 check:
 
 ```sh
-git clone --recursive https://github.com/antono2/imgui
-cd imgui
+git clone --branch standard --recursive https://github.com/antono2/imgui imgui_std
+cd imgui_std
 ./setup.vsh --check
 ```
 
@@ -37,12 +37,11 @@ Build the shared native library and launch the pinned GLFW/Vulkan example:
 
 The demo runner downloads the tested `antono2/v_imgui_examples` revision into
 the ignored `build/` directory. It installs the pinned V dependencies through
-VPM and resolves `antono2.imgui` to this checkout, including when the clone has
+VPM and resolves the staged demo’s `antono2.imgui_std` imports to this checkout, including when the clone has
 a custom directory name. The build directory holds a local module link (a
 junction on Windows); existing installed ImGui copies are not replaced. It does
-not regenerate these bindings. The demo uses V’s compatibility compiler
-(`-old-compiler`), which has passed the rendering smoke test. V3 compilation
-is checked separately in CI; its Vulkan rendering path is not yet supported.
+not regenerate these bindings. The demo builds with the selected V compiler.
+The Linux CI runs the GLFW/Vulkan demo with current V.
 
 ## Fedora
 
@@ -137,7 +136,7 @@ For a reproducible bundled GLFW build:
 
 For a desktop example in a subdirectory of an existing checkout, the shared
 `scripts/run_demo.vsh` accepts `--demo-directory` for the checkout root and
-`--demo-source` for the V source directory. A supplied checkout is used as-is;
-omitting `--demo-source` compiles its root. `--native-only` builds just the
+`--demo-source` for a V source directory or file inside that checkout. The runner
+stages a copy with standard imports. Omitting `--demo-source` compiles its root. `--native-only` builds just the
 native library. On Windows, prefix the build commands above with `v run`
 instead of `./`.

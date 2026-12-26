@@ -1,6 +1,6 @@
 module implot
 
-import antono2.imgui
+import antono2.imgui_std as imgui
 // C.tm is used by translated callback signatures. Keep the import explicitly.
 import time as _
 

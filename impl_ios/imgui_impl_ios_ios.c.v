@@ -1,7 +1,7 @@
 // Exposes iOS touch, keyboard and frame integration to V callers.
 module impl_ios
 
-import antono2.imgui
+import antono2.imgui_std as imgui
 
 #flag -I @VMODROOT/native/apple
 #include "vimgui_ios.h"

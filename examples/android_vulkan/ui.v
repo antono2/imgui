@@ -1,8 +1,8 @@
 // Exports the V touch, text and clipboard demo UI to the Android native host.
 module main
 
-import antono2.imgui
-import antono2.imgui.impl_android
+import antono2.imgui_std as imgui
+import antono2.imgui_std.impl_android
 
 struct TextSelection {
 mut:

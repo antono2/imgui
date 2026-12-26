@@ -1,8 +1,9 @@
 // Reproduce the compatibility, frontend and consumer checks for prebuilt demos.
 import os
+import rand
 import tooling
 
-const usage = 'Usage: v run scripts/check_demo_release.vsh compatibility | variant | frontend DEMO_DIRECTORY | moving-consumer SCRATCH'
+const usage = 'Usage: v run scripts/check_demo_release.vsh compatibility | variant | frontend DEMO_DIRECTORY | consumer-api DEMO_DIRECTORY | moving-consumer SCRATCH'
 const usage_status = 2
 
 fn compatibility(root string) ! {
@@ -45,7 +46,17 @@ fn frontend(root string, demo string) ! {
 	for file in ['imgui.v', 'implot/implot.v'] {
 		tooling.command(compiler, ['-new-compiler', '-check-syntax', os.join_path(root, file)])!
 	}
-	tooling.command(compiler, ['-new-compiler', '-check', '-path', module_path()!, demo])!
+	check_demo_api(demo, ['-new-compiler'])!
+}
+
+fn check_demo_api(demo string, compiler_flags []string) ! {
+	staging := os.join_path(os.temp_dir(), 'imgui-demo-${rand.uuid_v4()}')
+	defer {
+		os.rmdir_all(staging) or { eprintln(err) }
+	}
+	source := tooling.stage_standard_demo(demo, demo, staging)!
+	tooling.command(tooling.compiler(), [...compiler_flags, '-check', '-path', module_path()!,
+		source])!
 }
 
 fn build_moving_consumer(root string, scratch string) ! {
@@ -57,8 +68,8 @@ fn build_moving_consumer(root string, scratch string) ! {
 	os.chdir(previous)!
 	binary := os.join_path(scratch, 'v_imgui_moving_deps')
 	// This advisory check uses current V, where V3 is the default frontend.
-	tooling.command(compiler, ['-no-memory-limit', '-path', path, '-cc', 'gcc',
-		'-o', binary, os.join_path(root, 'tests', 'desktop', 'moving_dependencies_smoke.v')])!
+	tooling.command(compiler, ['-no-memory-limit', '-path', path, '-cc', 'gcc', '-o', binary,
+		os.join_path(root, 'tests', 'desktop', 'moving_dependencies_smoke.v')])!
 	tooling.command(binary, [])!
 }
 
@@ -73,6 +84,9 @@ fn run(args []string) ! {
 		args == ['variant'] { variant_checks(root)! }
 		args.len == 2 && args[0] == 'frontend' && args[1] != '' {
 			frontend(root, os.abs_path(args[1]))!
+		}
+		args.len == 2 && args[0] == 'consumer-api' && args[1] != '' {
+			check_demo_api(os.abs_path(args[1]), [])!
 		}
 		args.len == 2 && args[0] == 'moving-consumer' && args[1] != '' {
 			build_moving_consumer(root, os.abs_path(args[1]))!

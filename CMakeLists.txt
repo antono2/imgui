@@ -69,7 +69,7 @@ cimplot/implot/implot_demo.cpp
 cimplot/implot/implot_items.cpp
 )
 
-set(VIMGUI_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/lib" CACHE PATH "Output directory for libvimgui")
+set(VIMGUI_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/lib" CACHE PATH "Output directory for libvimgui_std")
 set(LIBDIR "${VIMGUI_OUTPUT_DIR}")
 message(STATUS "LIBDIR: ${LIBDIR}")
 
@@ -186,6 +186,7 @@ else()
 endif()
 
 set_target_properties(${NAME} PROPERTIES
+    OUTPUT_NAME vimgui_std
     LIBRARY_OUTPUT_DIRECTORY ${LIBDIR}
     ARCHIVE_OUTPUT_DIRECTORY ${LIBDIR}
     RUNTIME_OUTPUT_DIRECTORY ${LIBDIR}
@@ -214,7 +215,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT STATIC_BUILD)
 endif()
 
 if(UNIX AND NOT APPLE AND NOT STATIC_BUILD)
-	# Resolve a packaged GLFW beside libvimgui rather than from this build tree.
+	# Resolve a packaged GLFW beside libvimgui_std rather than from this build tree.
 	set_target_properties(${NAME} PROPERTIES BUILD_RPATH "\$ORIGIN" INSTALL_RPATH "\$ORIGIN")
 endif()
 
@@ -366,7 +367,7 @@ if(VIMGUI_BUILD_IOS_APPLICATION_HOST)
 	add_custom_command(TARGET vimgui_ios_application POST_BUILD
 		COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_DIR:vimgui_ios_application>/Frameworks"
 		COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:vimgui>"
-			"$<TARGET_BUNDLE_DIR:vimgui_ios_application>/Frameworks/libvimgui.dylib"
+			"$<TARGET_BUNDLE_DIR:vimgui_ios_application>/Frameworks/libvimgui_std.dylib"
 		COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${VIMGUI_IOS_APPLICATION_LIBRARY}"
 			"$<TARGET_BUNDLE_DIR:vimgui_ios_application>/Frameworks/libvimgui_ios_application.dylib")
 endif()
@@ -384,5 +385,5 @@ if(VIMGUI_BUILD_IOS_DEMO)
 	add_custom_command(TARGET vimgui_ios_demo POST_BUILD
 		COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_DIR:vimgui_ios_demo>/Frameworks"
 		COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:vimgui>"
-			"$<TARGET_BUNDLE_DIR:vimgui_ios_demo>/Frameworks/libvimgui.dylib")
+			"$<TARGET_BUNDLE_DIR:vimgui_ios_demo>/Frameworks/libvimgui_std.dylib")
 endif()

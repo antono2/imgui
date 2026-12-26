@@ -5,15 +5,10 @@ It is an API/ABI update, not a drop-in native-library replacement. The docking
 variant remains on 1.92.9b; do not switch variants or reuse its native library
 implicitly.
 
-```sh
-v install antono2.imgui@v0.4.0-standard
-cd ~/.vmodules/antono2/imgui
-v install
-v run build_vimgui.vsh --linkage shared --glfw system
-```
-
-Rebuild your application and its native libraries together. Do not mix old
-generated V structures with a new `libvimgui`, or the reverse.
+For the current standard branch, follow the [installation instructions](../README.md#install)
+and import `antono2.imgui_std as imgui`. The historical `v0.4.0-standard` tag
+used `antono2.imgui` and `libvimgui`. Rebuild the application with the native
+library from the same checkout.
 
 Notable source changes include:
 
@@ -37,9 +32,8 @@ These are highlights, not a complete API diff. Compare `imgui.v`,
 Update the generator/normalizer when a binding fix is needed; never patch
 generated declarations independently of their matching C API.
 
-Consumers using only the unchanged widget/frame/backend calls may need no
-source edits, but still need a rebuilt native library, installation checks and
-runtime validation. `v_vulkan_video --imgui-demo` exercises actual UI rendering
+After changing imports, rebuild and validate any widget, frame and backend calls
+your application uses. `v_vulkan_video --imgui-demo` exercises actual UI rendering
 and input over hardware video playback; the examples cover GLFW/Vulkan,
 widgets, native application UI and ImPlot. Docking and platform-viewports
 helpers remain safe no-ops on the standard variant.

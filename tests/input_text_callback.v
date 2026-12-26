@@ -1,7 +1,7 @@
 // Checks text callback state and selection offsets crossing the V/C boundary.
 module main
 
-import antono2.imgui
+import antono2.imgui_std as imgui
 
 struct SelectionProbe {
 mut:

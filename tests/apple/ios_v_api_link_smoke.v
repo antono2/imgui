@@ -1,9 +1,9 @@
 module main
 
-import antono2.imgui
-import antono2.imgui.impl_ios
-import antono2.imgui.impl_metal
-import antono2.imgui.impl_mobile
+import antono2.imgui_std as imgui
+import antono2.imgui_std.impl_ios
+import antono2.imgui_std.impl_metal
+import antono2.imgui_std.impl_mobile
 
 // Cross-linked by CI against the iOS SDK; this executable is not launched.
 fn main() {

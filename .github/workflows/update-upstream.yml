@@ -190,7 +190,13 @@ jobs:
           ./cleanup_imgui_implot.vsh --self-test
           v -check-syntax imgui.v
           mkdir -p "$RUNNER_TEMP/vmodules/antono2"
-          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/vmodules/antono2/imgui"
+          # The manifest selects the import path of the target checkout.
+          module=$(sed -n "s/^[[:space:]]*name: 'antono2\.\([a-z_]*\)'.*/\1/p" v.mod)
+          case "$module" in
+            imgui|imgui_std) ;;
+            *) echo "Unsupported ImGui module name: $module" >&2; exit 1 ;;
+          esac
+          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/vmodules/antono2/$module"
           v -path "$RUNNER_TEMP/vmodules|@vlib|@vmodules" -shared -check implot
           v run updater-tooling/scripts/check_update_whitespace.vsh
       - name: Propose reviewable upstream update

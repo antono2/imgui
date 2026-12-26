@@ -4,7 +4,7 @@ import os
 import rand
 import tooling
 
-const runtime_files = ['v_imgui_demo.exe', 'vimgui.dll', 'glfw3.dll']
+const runtime_files = ['v_imgui_demo.exe', 'vimgui_std.dll', 'glfw3.dll']
 const runtime_file_mode = 0o755
 const private_directory_mode = 0o700
 

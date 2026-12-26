@@ -1,4 +1,4 @@
-module imgui
+module imgui_std
 
 /*
 Generated ImGui/ImPlot API bindings; native context and resource lifetimes follow upstream.

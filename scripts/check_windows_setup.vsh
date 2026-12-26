@@ -28,7 +28,7 @@ fn run(args []string) ! {
 	if os.exists(os.join_path(path_cache, 'v')) {
 		return error('The PATH setup unexpectedly provisioned a compiler.')
 	}
-	for name in ['v_imgui_demo.exe', 'vimgui.dll', 'glfw3.dll'] {
+	for name in ['v_imgui_demo.exe', 'vimgui_std.dll', 'glfw3.dll'] {
 		artifact := os.join_path('build', 'windows-demo', name)
 		if !os.is_file(artifact) {
 			return error('Missing demo artifact: ${artifact}')

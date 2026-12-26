@@ -3,7 +3,7 @@
 module impl_vulkan
 
 import antono2.vulkan as vk
-import antono2.imgui
+import antono2.imgui_std as imgui
 
 #flag -I @VMODROOT/include/imgui/backends
 #flag -I @VMODROOT/include
@@ -32,8 +32,9 @@ pub type PFN_CheckVkResult = fn (err vk.Result)
 
 pub struct DynamicStateVector {
 pub mut:
-	size     int
-	capacity int
+	// Match the native ImVector layout on compilers with a 64-bit V int.
+	size     i32
+	capacity i32
 	data     &vk.DynamicState = unsafe { nil }
 }
 

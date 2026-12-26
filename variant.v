@@ -1,4 +1,4 @@
-module imgui
+module imgui_std
 
 // upstream_variant identifies the Dear ImGui upstream line used to generate
 // this module and build its native library.

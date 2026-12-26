@@ -1,5 +1,5 @@
 Module {
-  name: 'antono2.imgui'
+  name: 'antono2.imgui_std'
   description: 'Dear ImGui bindings for V. https://github.com/ocornut/imgui'
   version: '0.4.0'
   author: 'Anton Oreskin'
