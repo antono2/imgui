@@ -55,12 +55,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang/v
-          ref: b14ce3766178d6cf716e6e6e17cae3ba9615537c
+          ref: c5ebb0e4edb70f251f2199af7bf9d32aa85d756f
           path: toolchain/v
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang/vc
-          ref: d49f0ca903a494d4251e23d8fc8912b7a7e22bf7
+          ref: 27d6a10ef53c87e989bec542bfd0d2049ea29a79
           path: toolchain/v/vc
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -141,13 +141,13 @@ jobs:
         if: steps.upstream.outputs.changed == 'true'
         with:
           repository: vlang/v
-          ref: b14ce3766178d6cf716e6e6e17cae3ba9615537c
+          ref: c5ebb0e4edb70f251f2199af7bf9d32aa85d756f
           path: toolchain/v
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: steps.upstream.outputs.changed == 'true'
         with:
           repository: vlang/vc
-          ref: d49f0ca903a494d4251e23d8fc8912b7a7e22bf7
+          ref: 27d6a10ef53c87e989bec542bfd0d2049ea29a79
           path: toolchain/v/vc
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: steps.upstream.outputs.changed == 'true'
