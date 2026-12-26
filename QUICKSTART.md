@@ -66,16 +66,21 @@ From ordinary 64-bit PowerShell in the checkout, run:
 powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1
 ```
 
-The PowerShell bootstrap discovers Visual Studio x64 tools and builds the
-tested upstream V compiler in a versioned cache. V then installs isolated
-modules, downloads GLFW 3.4 through CMake, checks out the tested demo and
-builds it.
+Setup discovers Visual Studio x64 tools and uses V from PATH. It installs
+isolated modules, downloads GLFW 3.4 through CMake, and builds the tested demo.
+If V is missing, setup builds and caches the tested compiler. If your installed
+V is incompatible, try `v up` or run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1 -TestedV
+```
 
 | Option | Effect |
 | --- | --- |
 | `-Run` | Launch the demo after building. |
 | `-Check` | Check native prerequisites without creating a compiler cache. |
 | `-PrepareOnly` | Prepare the compiler without building the demo. |
+| `-TestedV` | Build or reuse the tested compiler from the cache. |
 | `-CacheDirectory PATH` | Select a compiler-cache location. |
 
 Existing checkouts

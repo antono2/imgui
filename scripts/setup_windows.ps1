@@ -1,10 +1,11 @@
-# Prepares the tested upstream V compiler and native environment before building the demo.
+# Prepares the native environment and builds the Windows demo with V.
 [CmdletBinding()]
 param(
     [string]$CacheDirectory = '',
     [switch]$Check,
     [switch]$PrepareOnly,
-    [switch]$Run
+    [switch]$Run,
+    [switch]$TestedV
 )
 $ErrorActionPreference = 'Stop'
 if (-not [Environment]::Is64BitProcess) { throw 'Use 64-bit PowerShell.' }
@@ -37,8 +38,12 @@ if (-not $env:VULKAN_SDK) {
 if (-not $env:VULKAN_SDK -or -not (Test-Path -LiteralPath (Join-Path $env:VULKAN_SDK 'Include\vulkan\vulkan.h'))) {
     throw 'Install the LunarG Vulkan SDK and set VULKAN_SDK to its directory.'
 }
+$InstalledV = Get-Command v.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+$UseTestedV = $TestedV -or -not $InstalledV
 if ($Check) {
-    Write-Host 'Native build prerequisites found. Setup will prepare the CI-tested upstream V compiler.'
+    Write-Host 'Native build prerequisites found.'
+    if ($UseTestedV) { Write-Host 'Setup will use the cached tested V compiler.' }
+    else { Write-Host "Setup will use V from PATH ($($InstalledV.Source))." }
     Write-Host 'Compiling ImGui/ImPlot bindings may require about 11 GiB of memory.'
     return
 }
@@ -54,30 +59,40 @@ if (-not $CacheDirectory) {
 }
 $CacheDirectory = [IO.Path]::GetFullPath($CacheDirectory)
 New-Item -ItemType Directory -Force -Path $CacheDirectory | Out-Null
-$VDirectory = Join-Path $CacheDirectory 'v'
-Get-WindowsSetupCheckout 'https://github.com/vlang/v.git' $Pins.v $VDirectory
-Get-WindowsSetupCheckout 'https://github.com/vlang/vc.git' $Pins.vc (Join-Path $VDirectory 'vc')
-Get-WindowsSetupCheckout 'https://github.com/vlang/tccbin.git' $Pins.tcc (Join-Path $VDirectory 'thirdparty\tcc')
-$VExecutable = Join-Path $VDirectory 'v.exe'
+$env:V_C_ERROR_BUG_REPORT_DISABLED = '1'
 $PreviousVexe = $env:VEXE
 try {
     # A parent V script can export VEXE pointing at a different compiler and vlib.
     $env:VEXE = $null
-    if (-not (Test-Path -LiteralPath $VExecutable)) {
-        Push-Location $VDirectory
-        # Use the pinned TCC checkout to bootstrap V before the MSVC demo build.
-        try { Invoke-WindowsSetupCommand (Join-Path $VDirectory 'makev.bat') @('-tcc', '--local') } finally { Pop-Location }
+    if ($UseTestedV) {
+        $VDirectory = Join-Path $CacheDirectory 'v'
+        Get-WindowsSetupCheckout 'https://github.com/vlang/v.git' $Pins.v $VDirectory
+        Get-WindowsSetupCheckout 'https://github.com/vlang/vc.git' $Pins.vc (Join-Path $VDirectory 'vc')
+        Get-WindowsSetupCheckout 'https://github.com/vlang/tccbin.git' $Pins.tcc (Join-Path $VDirectory 'thirdparty\tcc')
+        $VExecutable = Join-Path $VDirectory 'v.exe'
+        if (-not (Test-Path -LiteralPath $VExecutable)) {
+            Push-Location $VDirectory
+            try { Invoke-WindowsSetupCommand (Join-Path $VDirectory 'makev.bat') @('-tcc', '--local') } finally { Pop-Location }
+        }
+    } else {
+        $VDirectory = Split-Path -Parent $InstalledV.Source
+        $VExecutable = $InstalledV.Source
     }
     $env:VEXE = $VExecutable
     $env:V_BIN = $VExecutable
     $env:Path = "$VDirectory;$(Join-Path $env:VULKAN_SDK 'Bin');$env:Path"
     if ($PrepareOnly) {
-        Write-Host "Prepared upstream V compiler: $VExecutable"
+        Write-Host "Using V compiler: $VExecutable"
         return
     }
     $Options = @('-cc', 'msvc', 'run', (Join-Path $PSScriptRoot 'setup_windows_demo.vsh'))
     if ($Run) { $Options += '--run' }
     Invoke-WindowsSetupCommand $VExecutable $Options
+} catch {
+    if (-not $UseTestedV) {
+        Write-Host 'If V is incompatible, update it with v up or rerun setup_windows.ps1 -TestedV.'
+    }
+    throw
 } finally {
     $env:VEXE = $PreviousVexe
 }

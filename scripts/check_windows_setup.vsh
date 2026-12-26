@@ -19,9 +19,15 @@ fn run(args []string) ! {
 	if os.exists(cache) {
 		return error('Read-only check created the compiler cache: ${cache}')
 	}
-	bootstrap_script('scripts/setup_windows.ps1', ['-CacheDirectory', cache])!
-	bootstrap_script('scripts/setup_windows.ps1', ['-CacheDirectory', cache])!
-	bootstrap_script('scripts/setup_windows.ps1', ['-CacheDirectory', cache, '-PrepareOnly'])!
+	bootstrap_script('scripts/setup_windows.ps1', ['-CacheDirectory', cache, '-TestedV'])!
+	compiler_dir := os.join_path(cache, 'v')
+	os.setenv('PATH', compiler_dir + ';' + os.getenv('PATH'), true)
+	os.unsetenv('VEXE')
+	path_cache := cache + ' PATH'
+	bootstrap_script('scripts/setup_windows.ps1', ['-CacheDirectory', path_cache])!
+	if os.exists(os.join_path(path_cache, 'v')) {
+		return error('The PATH setup unexpectedly provisioned a compiler.')
+	}
 	for name in ['v_imgui_demo.exe', 'vimgui.dll', 'glfw3.dll'] {
 		artifact := os.join_path('build', 'windows-demo', name)
 		if !os.is_file(artifact) {
@@ -29,7 +35,7 @@ fn run(args []string) ! {
 		}
 	}
 	// Keep testing the original entry point as well as its new V implementation.
-	bootstrap_script('scripts/smoke_windows_demo.ps1', [])!
+	bootstrap_script('scripts/smoke_windows_demo.ps1', ['-CacheDirectory', cache, '-TestedV'])!
 }
 
 run(os.args[1..]) or {
