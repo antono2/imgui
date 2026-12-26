@@ -1,3 +1,4 @@
+// Let viewport drawing code use the same function name with either ImGui variant.
 module imgui
 
 // get_background_draw_list_viewport_ptr returns the background draw list for a

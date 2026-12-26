@@ -1,80 +1,46 @@
-// Detach and resize a GLFW demo viewport on Xvfb with Vulkan validation enabled.
+// Build and run the detached viewport fixture on Lavapipe with Vulkan validation.
 import os
 import rand
-import time
 import tooling
 
-fn xdotool(args ...string) !string {
-	mut command := ['xdotool']
-	command << args
-	result := os.exec(command)
-	if result.exit_code != 0 {
-		return error('xdotool ${args.join(' ')} failed: ${result.output}')
+fn verify_viewport(demo string) ! {
+	if !os.is_file(os.join_path(demo, 'v.mod')) {
+		return error('Expected the checked-out demo source directory: ${demo}')
 	}
-	return result.output.trim_space()
-}
+	root := os.dir(@DIR)
+	runtime := os.join_path(root, 'build', 'desktop-demo')
+	module_path := tooling.demo_module_path(root, runtime)!
+	scratch := os.join_path(os.temp_dir(), 'vimgui-viewport-' + rand.uuid_v4())
+	os.mkdir(scratch, mode: 0o700)!
+	defer { os.rmdir_all(scratch) or {} }
+	player := os.join_path(scratch, 'viewport-renderer')
+	source := os.join_path(root, 'tests', 'desktop', 'viewport_renderer.v')
+	println('Building the native Vulkan viewport fixture.')
+	// Match the compiler and native linkage used by the packaged Linux demo.
+	tooling.command(tooling.compiler(), ['-cc', 'gcc', '-path', '${demo}|${module_path}', '-o',
+		player, source])!
 
-fn find_window(title string) !string {
-	// The platform window is created on a later frame after dragging.
-	return xdotool('search', '--sync', '--onlyvisible', '--name', title)
-}
-
-fn exercise_viewport(player string) ! {
-	mut app := os.new_process(player)
-	app.set_redirect_stdio_merged()
-	app.run()
-	defer {
-		if app.is_alive() { app.signal_kill() }
-		app.wait()
-		app.close()
-	}
-	main_window := find_window('^V ImGui: GLFW')!
-	xdotool('windowfocus', main_window)!
-	time.sleep(500 * time.millisecond)
-	// The pinned demo has default window positions on a fresh display.
-	xdotool('mousemove', '--window', main_window, '77', '136', 'click', '1')!
-	time.sleep(500 * time.millisecond)
-	xdotool('mousemove', '--window', main_window, '830', '30', 'mousedown', '1')!
-	xdotool('mousemove', '--window', main_window, '1000', '50')!
-	time.sleep(400 * time.millisecond)
-	xdotool('mousemove', '--window', main_window, '1360', '115')!
-	time.sleep(400 * time.millisecond)
-	xdotool('mouseup', '1')!
-	detached := find_window('^Dear ImGui Demo$')!
-	// Expand the detached demo's controls to force vertex and index buffer growth.
-	xdotool('mousemove', '--window', detached, '17', '145', 'click', '1')!
-	xdotool('windowsize', detached, '410', '540')!
-	time.sleep(400 * time.millisecond)
-	xdotool('windowsize', detached, '380', '560')!
-	time.sleep(400 * time.millisecond)
-	xdotool('windowfocus', main_window)!
-	xdotool('keydown', 'Escape')!
-	time.sleep(250 * time.millisecond)
-	xdotool('keyup', 'Escape')!
-	diagnostics := app.stdout_slurp()
-	app.wait()
-	output := diagnostics.to_lower()
-	if app.code != 0 || output.contains('validation error') || output.contains('vuid-')
+	tooling.use_lavapipe()!
+	os.setenv('VK_INSTANCE_LAYERS', 'VK_LAYER_KHRONOS_validation', true)
+	// Keep any ImGui settings inside the fixture directory.
+	os.chdir(scratch)!
+	println('Rendering and resizing a detached GLFW/Vulkan viewport.')
+	result := os.exec([player])
+	print(result.output)
+	output := result.output.to_lower()
+	if result.exit_code != 0 || output.contains('validation error') || output.contains('vuid-')
 		|| output.contains('failed to load') {
-		return error('Vulkan viewport smoke test failed (exit ${app.code}):\n${diagnostics}')
+		return error('Vulkan viewport validation failed (exit ${result.exit_code})')
 	}
-	println('Detached and resized the Vulkan viewport, then closed the demo without validation errors.')
 }
 
-if os.args.len != 2 {
-	eprintln('Usage: timeout 60s xvfb-run -a -s "-screen 0 1600x1000x24" v run scripts/smoke_vulkan_viewport.vsh /path/to/v_imgui_demo')
-	exit(2)
+fn main() {
+	if os.args.len != 2 {
+		eprintln('Usage: xvfb-run -a -s "-screen 0 1600x1000x24" v run scripts/smoke_vulkan_viewport.vsh /path/to/demo-source')
+		exit(2)
+	}
+	verify_viewport(os.abs_path(os.args[1])) or {
+		eprintln(err)
+		exit(1)
+	}
 }
-player := os.abs_path(os.args[1])
-tooling.use_lavapipe() or { panic(err) }
-directory := os.join_path(os.temp_dir(), 'vimgui-viewport-' + rand.uuid_v4())
-os.mkdir(directory, mode: 0o700) or { panic(err) }
-os.chdir(directory) or { panic(err) }
-os.setenv('VK_INSTANCE_LAYERS', 'VK_LAYER_KHRONOS_validation', true)
-os.unsetenv('VIMGUI_SMOKE_FRAMES')
-exercise_viewport(player) or {
-	eprintln(err)
-	os.rmdir_all(directory) or {}
-	exit(1)
-}
-os.rmdir_all(directory) or {}

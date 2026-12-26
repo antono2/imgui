@@ -74,7 +74,7 @@ jobs:
       - name: Verify the declared dependency graph
         run: v run source/modules/antono2/imgui/scripts/check_installed_deps.vsh
       - name: Install native dependencies
-        run: sudo apt-get update && sudo apt-get install -y build-essential cmake libglfw3-dev libvulkan-dev libvulkan-volk-dev patchelf pkg-config mesa-vulkan-drivers vulkan-validationlayers xauth xdotool xvfb
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake libglfw3-dev libvulkan-dev libvulkan-volk-dev patchelf pkg-config mesa-vulkan-drivers vulkan-validationlayers xauth xvfb
       - name: Verify generated upstream variant and build entry points
         run: v run source/modules/antono2/imgui/scripts/check_demo_release.vsh variant
       - name: Compile V demo
@@ -83,7 +83,7 @@ jobs:
         working-directory: source/modules/antono2/imgui
         run: >-
           timeout 60s xvfb-run -a -s '-screen 0 1600x1000x24'
-          v run scripts/smoke_vulkan_viewport.vsh build/desktop-demo/v_imgui_demo
+          v run scripts/smoke_vulkan_viewport.vsh "$GITHUB_WORKSPACE/source/demo"
       - name: Package and verify
         id: variant
         working-directory: source/modules/antono2/imgui
