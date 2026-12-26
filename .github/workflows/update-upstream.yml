@@ -52,17 +52,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang/v
-          ref: c9b806b294234408af3794f419439599a293a0ea
+          ref: c5ebb0e4edb70f251f2199af7bf9d32aa85d756f
           path: toolchain/v
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang/vc
-          ref: 21490f7811a2dd366c3daa39bef8e53c1e3e5727
+          ref: 27d6a10ef53c87e989bec542bfd0d2049ea29a79
           path: toolchain/v/vc
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang/tccbin
-          ref: d6e7ac1b1bcc98aed734a6ecbfa8509f24606c74
+          ref: 60d606e37e6afe1ac5801fd88c55036a56b7caae
           path: toolchain/v/thirdparty/tcc
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -75,9 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           make -C toolchain/v local=1
-          make -C toolchain/v v1
-          v1_root=$(< toolchain/v/v1_fallback.vroot)
-          "$v1_root/v" -o toolchain/c2v/c2v toolchain/c2v
+          toolchain/v/v -o toolchain/c2v/c2v toolchain/c2v
           echo "$GITHUB_WORKSPACE/toolchain/v" >> "$GITHUB_PATH"
           echo "C2V_BIN=$GITHUB_WORKSPACE/toolchain/c2v/c2v" >> "$GITHUB_ENV"
       - name: Regenerate and compare committed bindings
