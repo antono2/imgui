@@ -84,6 +84,9 @@ jobs:
         run: >-
           timeout 60s xvfb-run -a -s '-screen 0 1600x1000x24'
           v run scripts/smoke_vulkan_viewport.vsh build/desktop-demo/v_imgui_demo
+      - name: Verify the viewport smoke test recovers from missed input
+        working-directory: source/modules/antono2/imgui
+        run: v run tests/desktop/viewport_smoke_test.vsh build/desktop-demo/v_imgui_demo
       - name: Package and verify
         id: variant
         working-directory: source/modules/antono2/imgui
