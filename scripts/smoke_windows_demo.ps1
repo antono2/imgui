@@ -4,10 +4,17 @@ param(
     [string]$DemoDirectory = '',
     [int]$Frames,
     [int]$TimeoutSeconds,
-    [string]$CacheDirectory = ''
+    [string]$CacheDirectory = '',
+    [switch]$TestedV
 )
 $ErrorActionPreference = 'Stop'
-$Compiler = $env:V_BIN
+$Compiler = $null
+if ($TestedV) {
+    & (Join-Path $PSScriptRoot 'setup_windows.ps1') -PrepareOnly -CacheDirectory $CacheDirectory -TestedV
+    $Compiler = $env:V_BIN
+} else {
+    $Compiler = $env:V_BIN
+}
 if (-not $Compiler) {
     $Installed = Get-Command v.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($Installed) { $Compiler = $Installed.Source }
