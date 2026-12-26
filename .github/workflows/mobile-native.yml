@@ -18,6 +18,7 @@ concurrency:
 
 env:
   V_C_ERROR_BUG_REPORT_DISABLED: '1'
+  VMODULES: ${{ github.workspace }}/native-modules
 
 jobs:
   linux-vulkan:
@@ -31,6 +32,7 @@ jobs:
       - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
         with:
           version: 0.5.2
+          install-dependencies: false
       - name: Validate and resolve tested compatibility
         id: compat
         shell: bash
@@ -83,6 +85,9 @@ jobs:
       - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
         with:
           version: 0.5.2
+          install-dependencies: false
+      - name: Stage tested V modules
+        run: v run scripts/check_native.vsh modules
       - name: Validate and resolve tested compatibility
         id: compat
         shell: bash
@@ -160,6 +165,7 @@ jobs:
         if: matrix.runner != 'macos-26'
         with:
           version: 0.5.2
+          install-dependencies: false
       # The system unzip on macOS 26 rejects a symlink in the V release archive.
       - name: Bootstrap V on macOS 26
         if: matrix.runner == 'macos-26'
