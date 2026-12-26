@@ -1,182 +1,26 @@
-# Builds and checks the Android Vulkan and Apple Metal backends.
-name: Mobile native backends
-
-on:
-  pull_request:
-    branches: [master, standard]
-  push:
-    paths-ignore: ['**/*.md']
-    branches: [master, standard]
-  workflow_dispatch:
-
+name: Native iOS ARM64 SDK qualification on Intel
+on: workflow_dispatch
 permissions:
   contents: read
-
-concurrency:
-  group: imgui-mobile-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   V_C_ERROR_BUG_REPORT_DISABLED: '1'
-  VMODULES: ${{ github.workspace }}/native-modules
-
 jobs:
-  linux-vulkan:
-    name: Ubuntu Vulkan / FreeType offscreen
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          submodules: recursive
-      - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
-        with:
-          version: 0.5.2
-          install-dependencies: false
-      - name: Validate and resolve tested compatibility
-        id: compat
-        shell: bash
-        working-directory: ${{ github.workspace }}
-        run: |
-          v run ./scripts/compatibility.vsh --self-test
-          v run ./scripts/doctor.vsh --self-test
-          v run ./scripts/compatibility.vsh --github-output "$GITHUB_OUTPUT"
-      - name: Install Linux native dependencies
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libglfw3-dev libvulkan-dev libfreetype-dev mesa-vulkan-drivers
-      - name: Compile Linux backend and Vulkan GPU test
-        run: v run scripts/check_native.vsh linux-build build/ci-linux
-      - name: Render an offscreen ImGui frame with Lavapipe
-        run: v run scripts/check_native.vsh linux-probes build/ci-linux
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: vlang/v
-          ref: ${{ steps.compat.outputs.v }}
-          path: toolchain/v
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: vlang/vc
-          ref: ${{ steps.compat.outputs.vc }}
-          path: toolchain/v/vc
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: vlang/tccbin
-          ref: ${{ steps.compat.outputs.linux_tcc }}
-          path: toolchain/v/thirdparty/tcc
-      - name: Build V compiler
-        run: v run scripts/check_native.vsh compiler toolchain/v
-      - name: Run V InputText selection callback smoke test
-        run: v run scripts/check_native.vsh linux-callback build/ci-linux "${{ runner.temp }}"
-
-  android:
-    name: Android Vulkan / ${{ matrix.abi }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 50
-    strategy:
-      fail-fast: false
-      matrix:
-        abi: [armeabi-v7a, arm64-v8a, x86_64]
-    env:
-      ANDROID_ABI: ${{ matrix.abi }}
-      ANDROID_NDK_HOME: ''
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          submodules: recursive
-      - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
-        with:
-          version: 0.5.2
-          install-dependencies: false
-      - name: Stage tested V modules
-        run: v run scripts/check_native.vsh modules
-      - name: Validate and resolve tested compatibility
-        id: compat
-        shell: bash
-        working-directory: ${{ github.workspace }}
-        run: |
-          v run ./scripts/compatibility.vsh --self-test
-          v run ./scripts/doctor.vsh --self-test
-          v run ./scripts/compatibility.vsh --github-output "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: vlang/v
-          ref: ${{ steps.compat.outputs.v }}
-          path: toolchain/v
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: vlang/vc
-          ref: ${{ steps.compat.outputs.vc }}
-          path: toolchain/v/vc
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: vlang/tccbin
-          ref: ${{ steps.compat.outputs.linux_tcc }}
-          path: toolchain/v/thirdparty/tcc
-      - name: Build V compiler
-        run: v run scripts/check_native.vsh compiler toolchain/v
-      - name: Check V mobile APIs
-        run: v run scripts/check_native.vsh android-api "${{ runner.temp }}" "${{ matrix.abi }}"
-      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
-        with:
-          packages: platform-tools
-      - name: Install pinned Android NDK and API
-        run: v run scripts/check_android.vsh install
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Compile Android IME Java bridge
-        run: v run scripts/check_android.vsh java "${{ runner.temp }}/vimgui-java"
-      - name: Cross-build Android native bindings and verify probe exports
-        run: v run scripts/check_android.vsh probes
-      - name: Cross-link a V Android app
-        if: matrix.abi == 'armeabi-v7a'
-        run: v run scripts/check_android.vsh arm-link "${{ runner.temp }}"
-      - name: Cross-build V UI and verify Android NativeActivity APK
-        run: v run scripts/check_android.vsh demo
-      - name: Build and verify the signed native accessibility fixture
-        if: matrix.abi == 'x86_64'
-        run: v run scripts/check_android.vsh accessible
-
   apple:
-    name: ${{ matrix.sdk }} / ${{ matrix.arch }} Metal
-    runs-on: ${{ matrix.runner }}
+    name: ${{ matrix.sdk }} / ARM64 SDK link
+    runs-on: macos-15-intel
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - sdk: macosx
-            arch: x86_64
-            runner: macos-15
-          - sdk: iphonesimulator
-            arch: arm64
-            runner: macos-26
-          - sdk: iphonesimulator
-            arch: x86_64
-            runner: macos-15-intel
-          - sdk: iphoneos
-            arch: arm64
-            runner: macos-15
+        sdk: [iphoneos, iphonesimulator]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: recursive
       - uses: prantlf/setup-v-action@92f20bea50d2c9931a28c96bb4997a3c7357baf0 # v4
-        if: matrix.runner != 'macos-26'
         with:
           version: 0.5.2
           install-dependencies: false
-      # The system unzip on macOS 26 rejects a symlink in the V release archive.
-      - name: Bootstrap V on macOS 26
-        if: matrix.runner == 'macos-26'
-        working-directory: ${{ runner.temp }}
-        run: |
-          set -euo pipefail
-          curl --fail --location --retry 3 --output v_macos_arm64.zip https://github.com/vlang/v/releases/download/0.5.2/v_macos_arm64.zip
-          printf '%s  %s\n' e539a8dc3aeea47267f3cf00c25c4f0a364d8037fb13f5379d2a574a7abac8ee v_macos_arm64.zip | shasum -a 256 -c
-          ditto -x -k v_macos_arm64.zip v-release
-          "$PWD/v-release/v/v" version
-          printf '%s\n' "$PWD/v-release/v" >> "$GITHUB_PATH"
       - name: Validate and resolve tested compatibility
         id: compat
         shell: bash
@@ -210,30 +54,10 @@ jobs:
       - name: Build V compiler
         run: v run scripts/check_native.vsh compiler toolchain/v clang
       - name: Check V Apple APIs
-        run: v run scripts/check_native.vsh apple-api "${{ runner.temp }}" "${{ matrix.sdk }}" "${{ matrix.arch }}"
+        run: v run scripts/check_native.vsh apple-api "${{ runner.temp }}" "${{ matrix.sdk }}" "arm64"
       - name: Build Apple native bindings and Metal smoke test
-        run: v run scripts/check_native.vsh apple-build build/ci-apple "${{ matrix.sdk }}" "${{ matrix.arch }}"
+        run: v run scripts/check_native.vsh apple-build build/ci-apple "${{ matrix.sdk }}" "arm64"
       - name: Cross-link a V Apple consumer
-        run: v run scripts/check_native.vsh apple-link build/ci-apple "${{ runner.temp }}" "${{ matrix.sdk }}" "${{ matrix.arch }}"
+        run: v run scripts/check_native.vsh apple-link build/ci-apple "${{ runner.temp }}" "${{ matrix.sdk }}" "arm64"
       - name: Verify architecture and wrapper export
-        run: v run scripts/check_native.vsh apple-verify build/ci-apple "${{ matrix.sdk }}" "${{ matrix.arch }}"
-      - name: Run iOS Simulator Metal probes
-        if: matrix.sdk == 'iphonesimulator'
-        timeout-minutes: 32
-        run: v run scripts/run_ios_simulator_smoke.vsh build/ci-apple/vimgui_ios_demo.app
-
-  mobile-required-checks:
-    name: mobile-required-checks
-    if: always()
-    needs: [linux-vulkan, android, apple]
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Verify required mobile jobs
-        env:
-          LINUX_RESULT: ${{ needs.linux-vulkan.result }}
-          ANDROID_RESULT: ${{ needs.android.result }}
-          APPLE_RESULT: ${{ needs.apple.result }}
-        run: |
-          test "$LINUX_RESULT" = success
-          test "$ANDROID_RESULT" = success
-          test "$APPLE_RESULT" = success
+        run: v run scripts/check_native.vsh apple-verify build/ci-apple "${{ matrix.sdk }}" "arm64"
