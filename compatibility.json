@@ -3,7 +3,7 @@
   "v_release": "0.5.2",
   "bootstrap": "tcc",
   "v": "b14ce3766178d6cf716e6e6e17cae3ba9615537c",
-  "vc": "d49f0ca903a494d4251e23d8fc8912b7a7e22bf7",
+  "vc": "27d6a10ef53c87e989bec542bfd0d2049ea29a79",
   "tcc": "c2f1eaf22973877b336b8064271d725aa15a420a",
   "ci_sdk": "1.4.309.0",
   "ci_runtime": "v1.2",
@@ -20,7 +20,7 @@
     "cmake"
   ],
   "v3_v": "b14ce3766178d6cf716e6e6e17cae3ba9615537c",
-  "v3_vc": "d49f0ca903a494d4251e23d8fc8912b7a7e22bf7",
+  "v3_vc": "27d6a10ef53c87e989bec542bfd0d2049ea29a79",
   "v3_tcc": "60d606e37e6afe1ac5801fd88c55036a56b7caae",
   "volk": "58689c063427f5bad4f133625049b1a3c5dd8287",
   "demo_release": "v1.0.1"
