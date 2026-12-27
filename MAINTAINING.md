@@ -45,7 +45,8 @@ both variants weekly or on manual dispatch. When cimgui or cimplot advances,
 it regenerates with pinned V and C2V revisions, validates the generated API and
 native library and opens or updates a draft pull request for human review.
 A matching generated tree reuses its branch commit and can recover a missing
-draft. Repository-token publication dispatches CI after a push or draft
+draft. Scheduled updates preserve a draft after a maintainer commits review
+changes to its branch. Repository-token publication dispatches CI after a push or draft
 creation. Personal-token publication uses GitHub's normal PR triggers.
 Pull requests regenerate both bindings with the pinned toolchain and compare
 them byte-for-byte with committed output. Review translator and cleanup changes
