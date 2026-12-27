@@ -38,6 +38,16 @@ jobs:
       - name: Check script and variant without modifying sources
         run: |
           set -euo pipefail
+          # Regeneration overlays files. A plain git diff misses obsolete files
+          # and new upstream sources excluded by .gitignore.
+          for lib in imgui implot; do
+            expected=$(git -C "c$lib/$lib" rev-parse 'HEAD^{tree}')
+            actual=$(git rev-parse "HEAD:include/$lib")
+            if [[ "$actual" != "$expected" ]]; then
+              echo "::error::include/$lib differs from c$lib/$lib. Check removed and ignored upstream files."
+              exit 1
+            fi
+          done
           v run scripts/test_update_whitespace.vsh
           v run scripts/publish_generated_branch.vsh --self-test
           v run scripts/update_upstream.vsh current --check-only
