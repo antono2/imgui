@@ -35,14 +35,13 @@ This repository supports both official Dear ImGui lines:
   uses a separate module directory and native library. Use one variant in
   each application because both export the same upstream C API.
 
-The standard line tracks Dear ImGui `1.93.0`; the docking line remains on
-`1.92.9b` until its upstream generated docking API is ready. See
-[Migrating to 1.93](https://github.com/antono2/imgui/blob/standard/docs/migrating-1.93.md)
-before upgrading a standard consumer.
-The `b` is an upstream patch-level suffix, not a docking marker. Check
-`UPSTREAM_VARIANT` in a checkout to see which line its generated bindings and
-native sources use. Do not mix a generated binding from one line with a native
-library built from the other.
+Docking package `0.4.0` updates Dear ImGui from `1.92.9b` to `1.93.1` and
+changes the source API and native ABI. Rebuild consumers and their native
+libraries together when upgrading. [Docking migration guide](docs/migrating-0.4.0.md)
+
+The standard line tracks Dear ImGui `1.93.0`. Check `UPSTREAM_VARIANT` to identify
+the bindings and native sources in a checkout, and build both from that same
+checkout. [Standard migration guide](https://github.com/antono2/imgui/blob/standard/docs/migrating-1.93.md)
 
 Applications can identify and configure the selected line without referring to
 docking-only generated symbols:
