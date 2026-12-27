@@ -42,6 +42,12 @@ fn plan_proposal(repo string, branch string) !Proposal {
 			println('Generated files already match the existing proposal; no commit or push.')
 			return Proposal{ ref: ref, expected: expected }
 		}
+		// Base-branch merges can refresh a draft without editing its generated commit.
+		author := git(repo, ['log', '-1', '--first-parent', '--no-merges', '--format=%ae', expected])!
+		if author != bot_email {
+			println('Keeping maintainer changes on the existing proposal branch.')
+			return Proposal{}
+		}
 	}
 	if git(repo, ['rev-parse', 'HEAD^{tree}'])! == desired_tree {
 		println('Generated files already match the default branch; no commit or push.')
@@ -95,6 +101,9 @@ fn propose_staged(repo string, variant string, base string, dispatch bool, gh Gi
 	branch := 'generated/upstream-' + variant
 	message := 'Update ${variant} ImGui and ImPlot bindings'
 	proposal := plan_proposal(repo, branch)!
+	if proposal.ref == '' {
+		return
+	}
 	if proposal.needed && proposal.expected != '' && open_request(gh, base, branch)! == '' {
 		return error('Refusing to replace ${proposal.ref} without an open update PR.')
 	}
@@ -244,6 +253,19 @@ fn test_workflow(repo string, remote string, base string, directory string) ! {
 	os.write_file(request, '123')!
 	propose_staged(repo, 'docking', 'master', false, gh)!
 	assert remote_head(repo, ref)! != first
+	assert os.read_lines(events)! == twice
+
+	// A scheduled refresh must preserve a maintainer's release preparation.
+	git(repo, ['checkout', '--detach', remote_head(repo, ref)!])!
+	os.write_file(os.join_path(repo, 'migration.md'), 'Upgrade notes\n')!
+	git(repo, ['add', '--', 'migration.md'])!
+	git(repo, ['commit', '-m', 'Prepare breaking upgrade'])!
+	reviewed := git(repo, ['rev-parse', 'HEAD'])!
+	git(repo, ['push', 'origin', 'HEAD:' + ref])!
+	git(repo, ['checkout', '--detach', base])!
+	stage(repo, 'new upstream bindings\n')!
+	propose_staged(repo, 'docking', 'master', true, gh)!
+	assert remote_head(repo, ref)! == reviewed
 	assert os.read_lines(events)! == twice
 }
 
