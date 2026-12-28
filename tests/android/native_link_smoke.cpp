@@ -1,3 +1,4 @@
+// Checks that the Android native host links with the ImGui and Vulkan backend symbols.
 #include "../../cimgui/imgui/imgui.h"
 #include "../../cimgui/imgui/imgui_internal.h"
 #include "../../cimgui/cimgui.h"

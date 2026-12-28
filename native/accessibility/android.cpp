@@ -1,3 +1,4 @@
+// Adapts the native accessibility tree and actions to the Android View delegate.
 #include "platform.h"
 // Android's Java AccessibilityNodeProvider owns the native View delegate.
 // JNI reads immutable committed nodes and enqueues actions on the retained core.
