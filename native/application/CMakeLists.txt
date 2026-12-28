@@ -1,3 +1,4 @@
+# Builds the native application host with the selected platform backends.
 cmake_minimum_required(VERSION 3.20)
 project(vimgui_application LANGUAGES C CXX)
 if(APPLE)

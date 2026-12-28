@@ -1,3 +1,4 @@
+// Checks conversions between Android UTF-16 offsets and UTF-8 byte positions.
 #include "../../native/mobile/vimgui_text_offsets.h"
 
 // CI builds this target in Release mode; keep the test checks executable.

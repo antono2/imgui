@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Declares the Android example with the native accessibility adapter. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.antono2.vimgui.accessible">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="32" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x00400000" android:required="true" />

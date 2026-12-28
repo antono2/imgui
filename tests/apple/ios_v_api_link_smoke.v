@@ -1,3 +1,4 @@
+// Links V callers against the native iOS, Metal and mobile ImGui APIs.
 module main
 
 import antono2.imgui

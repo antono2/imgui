@@ -3,6 +3,8 @@
 # [V](https://vlang.io) bindings for [Dear ImGui](https://github.com/ocornut/imgui) and ImPlot
 
 [Project portfolio](https://oreskin.de/projects_en.php)
+See the [examples](#examples) for a desktop release you can try before setting
+up a V toolchain.
 
 For a fresh-clone setup and a one-command GLFW/Vulkan demo, see
 [`QUICKSTART.md`](QUICKSTART.md).
