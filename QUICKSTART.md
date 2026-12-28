@@ -58,6 +58,13 @@ v install
 
 ## Windows 10/11 x64
 
+To run the prebuilt Windows demo, extract the whole ZIP and keep the two
+DLLs beside `v_imgui_demo.exe`. The demo also needs a Vulkan-capable driver
+and the [Microsoft Visual C++ v14 x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+The ZIP does not include `VCRUNTIME140.dll` or `VCRUNTIME140_1.dll`.
+
+### Build from source
+
 Install Git, CMake, Visual Studio Build Tools with C++ and the Vulkan SDK.
 From ordinary 64-bit PowerShell in the checkout, run:
 
