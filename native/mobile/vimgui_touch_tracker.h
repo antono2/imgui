@@ -1,3 +1,4 @@
+// Tracks touch contacts and dispatches pointer and gesture input to the mobile host.
 #pragma once
 
 #include <cstddef>

@@ -1,3 +1,4 @@
+// Exposes the native iOS application host to C and V callers.
 #pragma once
 #include <stdbool.h>
 #ifdef __cplusplus
