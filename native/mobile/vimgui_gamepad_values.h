@@ -1,3 +1,4 @@
+// Normalizes gamepad axes and buttons for Dear ImGui navigation.
 #pragma once
 
 #include <algorithm>

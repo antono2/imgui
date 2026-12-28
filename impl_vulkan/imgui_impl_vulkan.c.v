@@ -507,8 +507,6 @@ pub fn create_window_command_buffers(physical_device vk.PhysicalDevice, device v
 pub fn destroy_window(instance vk.Instance, device vk.Device, mut wd Window, const_allocator &vk.AllocationCallbacks) {
 	vk.device_wait_idle(device)
 
-	// Could wait on the Queue if we had the queue in wd-> (otherwise VulkanH functions can't use globals)
-	// vk.queue_wait_idle(wd.queue)
 
 	for i in 0 .. wd.image_count {
 		destroy_frame(device, mut wd.frames[i], const_allocator)

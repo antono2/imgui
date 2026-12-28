@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Registers accessibility instrumentation against the Android example. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.antono2.vimgui.accessible.test">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="32" />
     <application android:label="ImGui accessibility checks" />
