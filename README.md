@@ -35,10 +35,10 @@ This repository supports both official Dear ImGui lines:
 - The `standard` branch exposes the standard line as `antono2.imgui_std`.
   The docking build keeps the existing `antono2.imgui` import.
 
-The standard line tracks Dear ImGui `1.93.0`; the docking line remains on
-`1.92.9b` until its upstream generated docking API is ready. See
-[Migrating to 1.93](docs/migrating-1.93.md) before upgrading a consumer.
-The `b` is an upstream patch-level suffix, not a docking marker. Check
+The standard line tracks Dear ImGui `1.93.0`. The docking package `v0.4.0`
+uses Dear ImGui `1.93.1`. Before upgrading a consumer, see the
+[standard migration guide](docs/migrating-1.93.md) or the
+[docking migration guide](https://github.com/antono2/imgui/blob/master/docs/migrating-0.4.0.md). Check
 `UPSTREAM_VARIANT` in a checkout to see which line its generated bindings and
 native sources use. Do not mix a generated binding from one line with a native
 library built from the other.

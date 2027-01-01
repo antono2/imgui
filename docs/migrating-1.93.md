@@ -1,9 +1,10 @@
 # Dear ImGui 1.93 standard bindings
 
 `v0.4.0-standard` updates the **standard** variant to Dear ImGui 1.93.0.
-It is an API/ABI update, not a drop-in native-library replacement. The docking
-variant remains on 1.92.9b; do not switch variants or reuse its native library
-implicitly.
+The update changes both the source API and the native ABI. The docking package
+`v0.4.0` uses Dear ImGui 1.93.1 and has its own
+[migration guide](https://github.com/antono2/imgui/blob/master/docs/migrating-0.4.0.md).
+Use generated bindings and a native library built from the same variant.
 
 For the current standard branch, follow the [installation instructions](../README.md#install)
 and import `antono2.imgui_std as imgui`. The historical `v0.4.0-standard` tag
